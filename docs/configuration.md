@@ -37,7 +37,7 @@ The model comes from where the page runs. In Claude, the page asks Claude withou
 | Key | Default | What it does |
 |---|---|---|
 | `pageSize` | `25` | Threads per page in the list. Gmail allows up to 50. |
-| `triageMax` | `40` | Most threads one **Triage** press sorts, up to 100. If the list is shorter and Gmail has more, Triage loads older pages first. |
+| `triageMax` | `40` | Most threads one **Triage** press sorts, up to 100. Each press takes the next threads nobody has sorted yet, loading older pages when it needs more, so pressing again works down the inbox. Earlier results stay on screen and in this browser; a thread with new messages since it was sorted is sorted again. |
 | `triageBatch` | `25` | Threads per AI call while triaging. Batches run two at a time and the list fills in as each one returns. |
 
 ## Tasks and contacts
@@ -102,6 +102,7 @@ The app keeps these in your browser:
 - snippets you add or delete;
 - feature switches;
 - read-only state;
-- what it has learned (edits, rejections, actions, lessons).
+- what it has learned (edits, rejections, actions, lessons);
+- Triage results (priority, reason and next step for up to 1,500 threads, kept 14 days), so a big inbox can be sorted over several sittings.
 
 That data stays on that browser and device. **Copy for Claude** (Settings → Voice) exports it, and the improve skill writes it into `CONFIG` so it's permanent.

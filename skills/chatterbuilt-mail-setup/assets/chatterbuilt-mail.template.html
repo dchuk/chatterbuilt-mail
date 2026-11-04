@@ -973,7 +973,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     lookup: [],               // More context: web lookups run only when you press it: [{ label, server, tool, input with {{personQuery}} {{companyQuery}} {{name}} {{org}} {{domain}} {{email}}, needs: ["companyQuery"] }]
     labelPrefix: "CB",        // Gmail label prefix for snooze, remind-me and morning-run drafts (CB/Snooze/2026-11-05)
     pageSize: 25,             // threads per page in the list (Gmail allows up to 50)
-    triageMax: 40,            // most threads one Triage press sorts (up to 100); it loads older pages first if the list is shorter
+    triageMax: 40,            // most unsorted threads one Triage press sorts (up to 100); pressing again takes the next ones, loading older pages as needed
     triageBatch: 25,          // threads per AI call while triaging; batches run two at a time
     triageAI: null,           // Claude settings for triage only, e.g. { model: "claude-sonnet-5-5", effort: "high" }; null lets Claude's interface decide
     repoUrl: "https://github.com/mrhinkle/chatterbuilt-mail",
@@ -1024,6 +1024,23 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   const fmtDate = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const now = new Date(); const sameDay = d.toDateString() === now.toDateString(); return sameDay ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { month: "short", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }); };
   const setStatus = (text, cls) => { const s = $("status"); s.className = "status " + (cls || ""); $("statusText").textContent = text; };
   const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+  // Triage results stay in this browser for 14 days, so a big inbox can be sorted over several sittings.
+  const TRI_KEY = "cm.triage", TRI_DAYS = 14, TRI_KEEP = 1500;
+  (function loadTriage() {
+    try {
+      const o = JSON.parse(ls.get(TRI_KEY) || "{}"); const cut = Date.now() - TRI_DAYS * 864e5;
+      Object.keys(o).forEach((id) => { const r = o[id]; if (r && r.at > cut && ["reply", "read", "skip"].includes(r.priority)) state.triage[id] = r; });
+    } catch { /* nothing kept, or storage unavailable: start fresh */ }
+  })();
+  function saveTriage() {
+    // Merge into what's stored, newest first, so results from another view or an earlier sitting aren't dropped.
+    try {
+      let old = {}; try { old = JSON.parse(ls.get(TRI_KEY) || "{}") || {}; } catch {}
+      const cut = Date.now() - TRI_DAYS * 864e5;
+      const keep = Object.entries(Object.assign(old, state.triage)).filter(([, r]) => r && r.at > cut).sort((a, b) => b[1].at - a[1].at).slice(0, TRI_KEEP);
+      ls.set(TRI_KEY, JSON.stringify(Object.fromEntries(keep)));
+    } catch {}
+  }
   let toastTimer = null;
   function toast(html, cls, ms) { let t = document.querySelector(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.append(t); } t.className = "toast " + (cls || ""); t.innerHTML = html; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), ms || 6000); }
 
@@ -1772,7 +1789,10 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   }
   async function nextPage(query, have, opts) {
     opts = opts || {}; const size = opts.pageSize || 50; const seen = new Set(have.map((t) => t.id));
-    const oldest = have[have.length - 1]; const d = oldest ? await threadDateMs(oldest) : null;
+    // The oldest thread by date, not the last row: once Triage has sorted the list, the last row can be a recent one.
+    const dOf = (t) => { const ms = (t && t.messages) || []; const m = ms[ms.length - 1]; const x = m && m.date ? Date.parse(m.date) : NaN; return isNaN(x) ? Infinity : x; };
+    let oldest = have[have.length - 1]; have.forEach((t) => { if (dOf(t) < dOf(oldest)) oldest = t; });
+    const d = oldest ? await threadDateMs(oldest) : null;
     if (d == null) return { threads: [], more: false };
     // First include the oldest day, asking for the most Gmail allows so repeats from that day don't crowd out new
     // threads; if that day alone fills a page, step past it.
@@ -2102,16 +2122,22 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   async function triage() {
     if (!state.threads.length) return;
     const btn = $("triageBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Triaging…";
-    // Sort up to TRIAGE_MAX threads: when the list is shorter and Gmail has more, load older pages first.
+    // Each press sorts the next TRIAGE_MAX threads nobody has sorted yet. A thread with new messages since it was
+    // sorted counts as unsorted again. When too few are loaded and Gmail has more, load older pages first.
+    state.threads.forEach((t) => { const r = state.triage[t.id]; if (r && r.c && (t.messageCount || 1) > r.c) delete state.triage[t.id]; });
+    const unsorted = () => state.threads.filter((t) => !state.triage[t.id]);
     const key0 = viewKey();
-    for (let i = 0; i < 6 && state.threads.length < TRIAGE_MAX && state.hasMore && state.mode !== "waiting" && state.mode !== "drafts"; i++) {
+    for (let i = 0; i < 6 && unsorted().length < TRIAGE_MAX && state.hasMore && state.mode !== "waiting" && state.mode !== "drafts"; i++) {
       const before = state.threads.length; btn.textContent = "Loading " + before + "…";
       try { await loadThreads(true); } catch { break; }
       if (viewKey() !== key0) { btn.disabled = false; btn.textContent = "Triage"; return; }
       if (state.threads.length === before) break;
     }
+    const pick = unsorted().slice(0, TRIAGE_MAX);
+    if (!pick.length) { btn.disabled = false; btn.textContent = "Triage"; toast("Everything in this view is sorted. Clear the FYI group or load older mail, then press Triage again.", "", 6000); return; }
     btn.textContent = "Triaging…";
-    const rows = state.threads.slice(0, TRIAGE_MAX).map((t) => { const m = (t.messages && t.messages[0]) || {}; return { id: t.id, from: m.sender || "", subject: m.subject || "", preview: (state.preview[t.id] || decodeEnt(m.snippet) || "").slice(0, 120), msgs: t.messageCount || 1 }; });
+    const counts = {}; pick.forEach((t) => { counts[t.id] = t.messageCount || 1; });
+    const rows = pick.map((t) => { const m = (t.messages && t.messages[0]) || {}; return { id: t.id, from: m.sender || "", subject: m.subject || "", preview: (state.preview[t.id] || decodeEnt(m.snippet) || "").slice(0, 120), msgs: t.messageCount || 1 }; });
     const wantActs = featOn("review") && state.mode !== "waiting";
     const opts = nextOpts();
     let folders = [];
@@ -2136,14 +2162,13 @@ body.drafts-mode #triageBtn { visibility: hidden; }
         + (tl ? "\nLessons from " + OWNER + "'s past corrections (follow them):\n" + tl : "")
         + "\nReply with only a JSON array of objects {\"id\": string, \"priority\": \"reply\"|\"read\"|\"skip\", \"why\": string, \"next\": {\"do\": string, \"intent\"?: string, \"hint\"?: string, \"folder\"?: string, \"date\"?: string, \"route\"?: string}}, one per input thread, same ids, no other text.\n\n";
       const chunks = []; for (let i = 0; i < rows.length; i += TRIAGE_BATCH) chunks.push(rows.slice(i, i + TRIAGE_BATCH));
-      state.triage = {};
       let done = 0, bad = 0, lastErr = null, next = 0;
       const runBatch = async (batch) => {
         try {
           const text = await ask(sys, head + JSON.stringify(batch), { max_tokens: 9000, claude: CONFIG.triageAI || null });
           const out = parseJsonArray(text);
           if (!out) throw { code: "tool_error", message: "the model didn't return a JSON list" };
-          out.forEach((r) => { if (!r || !r.id) return; const pr = ["reply", "read", "skip"].includes(r.priority) ? r.priority : "read"; state.triage[String(r.id)] = { priority: pr, why: String(r.why || ""), next: cleanNext(r, pr) }; });
+          out.forEach((r) => { if (!r || !r.id) return; const id = String(r.id); if (!counts[id]) return; const pr = ["reply", "read", "skip"].includes(r.priority) ? r.priority : "read"; state.triage[id] = { priority: pr, why: String(r.why || ""), next: cleanNext(r, pr), at: Date.now(), c: counts[id] }; });
         } catch (e) { bad++; lastErr = e; }
         done += batch.length;
         if (chunks.length > 1) { btn.textContent = "Triaging " + Math.min(done, rows.length) + "/" + rows.length + "…"; renderList(); }
@@ -2155,18 +2180,23 @@ body.drafts-mode #triageBtn { visibility: hidden; }
       let nprops = 0;
       if (wantActs) {
         const props = [];
-        state.threads.forEach((t) => {
+        pick.forEach((t) => {
           const tr = state.triage[t.id]; const n = tr && tr.next; if (!n || tr.priority === "reply") return;
           if (n.do === "archive") props.push(mkProp(t, "archive", null, tr.why, "triage"));
           else if (n.do === "move") props.push(mkProp(t, "move", { labelId: n.labelId, name: n.labelName }, tr.why, "triage"));
         });
         addProposals(props, true); nprops = props.length;
       }
+      // Same order as the list's groups (Needs you, Worth reading, FYI, Not sorted yet), so j/k follows what's on screen.
       const order = { reply: 0, read: 1, skip: 2 };
-      state.threads.sort((a, b) => (order[(state.triage[a.id] || {}).priority] ?? 1) - (order[(state.triage[b.id] || {}).priority] ?? 1));
+      state.threads.sort((a, b) => (order[(state.triage[a.id] || {}).priority] ?? 3) - (order[(state.triage[b.id] || {}).priority] ?? 3));
+      saveTriage();
       renderList();
-      const sorted = state.threads.filter((t) => state.triage[t.id]).length; const nn = state.threads.filter((t) => (state.triage[t.id] || {}).next).length;
-      toast("Sorted " + sorted + " thread" + (sorted === 1 ? "" : "s") + "." + (nn ? " Each row shows a next step; press it to do it, or × to dismiss it. Nothing has changed yet." : "")
+      const sorted = pick.filter((t) => state.triage[t.id]).length; const nn = pick.filter((t) => (state.triage[t.id] || {}).next).length;
+      const total = state.threads.filter((t) => state.triage[t.id]).length; const more = unsorted().length > 0 || state.hasMore;
+      toast("Sorted " + sorted + " thread" + (sorted === 1 ? "" : "s") + (total > sorted ? " (" + total + " sorted in this view)" : "") + "."
+        + (more ? " Press Triage again for the next " + TRIAGE_MAX + "." : "")
+        + (nn ? " Each row shows a next step; press it to do it, or × to dismiss it. Nothing has changed yet." : "")
         + (bad ? " " + bad + " of " + chunks.length + " batches didn't come back; press Triage to try again." : "")
         + (nprops ? " " + nprops + " tidy-up" + (nprops === 1 ? "" : "s") + ' also wait in Review. <button type="button" class="btn sm primary" data-review="1">Review</button>' : ""), "", 9000);
     } catch (e) { toast(esc(mcpCopy(e, aiLabel()) || "Triage stopped."), "err"); }
@@ -2184,7 +2214,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     }
     if (["route", "contact", "unsub"].includes(n.do) || ((n.do === "snooze" || n.do === "remind") && !n.date)) { rowAction(id, n.do === "remind" ? "snooze" : n.do, el); return; }
     if (state.readOnly) { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
-    tri.next = null; // the rest change mail or file something, so the suggestion goes once it's used
+    tri.next = null; saveTriage(); // the rest change mail or file something, so the suggestion goes once it's used
     if (n.do === "snooze" || n.do === "remind") { try { await (n.do === "snooze" ? snoozeThread : remindThread)(id, n.date); } catch (e) { tri.next = n; toast(esc(mcpCopy(e, GMAIL)), "err", 8000); } renderList(); return; }
     if (n.do === "move") { await moveThread(id, n.labelId, n.labelName); return; }
     if (n.do === "task") renderList();
@@ -2195,7 +2225,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     const tri = state.triage[id]; const n = tri && tri.next; if (!n) return;
     const t = state.threads.find((x) => x.id === id); const m = (t && t.messages && t.messages[0]) || {};
     recordRejects([{ op: n.do === "reply" ? "reply (" + nextLabel(n).toLowerCase() + ")" : n.do, labelName: n.labelName || "", from: nameOf(m.sender) || "", subject: cleanSubject(m.subject), why: tri.why, source: "triage" }]);
-    tri.next = null; dropProposals([id]); renderList();
+    tri.next = null; saveTriage(); dropProposals([id]); renderList();
     toast(featOn("learn") ? "Dismissed. Learn now turns that into a lesson for the next Triage." : "Dismissed.", "", 3500);
   }
   function bulkClick(b) {
@@ -5207,11 +5237,11 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   // ---------- wiring ----------
   document.querySelectorAll("#chips .chip").forEach((c) => c.addEventListener("click", () => {
     document.querySelectorAll("#chips .chip").forEach((x) => x.classList.toggle("on", x === c));
-    state.key = c.dataset.key; state.query = c.dataset.q; state.mode = c.dataset.mode || "normal"; $("waitWrap").hidden = state.mode !== "waiting"; $("q").value = ""; ls.set("ip.filter", state.key); state.triage = {}; loadThreads(false);
+    state.key = c.dataset.key; state.query = c.dataset.q; state.mode = c.dataset.mode || "normal"; $("waitWrap").hidden = state.mode !== "waiting"; $("q").value = ""; ls.set("ip.filter", state.key); loadThreads(false);
   }));
   $("askMode").addEventListener("click", () => { const on = $("askMode").getAttribute("aria-pressed") !== "true"; $("askMode").setAttribute("aria-pressed", String(on)); $("q").placeholder = on ? "Ask a question about your mail" : "Search mail"; $("q").focus(); });
   $("searchForm").addEventListener("submit", (ev) => { if ($("askMode").getAttribute("aria-pressed") === "true" && featOn("ask")) { ev.preventDefault(); ev.stopImmediatePropagation(); const qv = $("q").value.trim(); if (!qv) return; openAsk(); $("askQ").value = qv; runAsk(); } }, true);
-  $("searchForm").addEventListener("submit", (ev) => { ev.preventDefault(); const q = $("q").value.trim(); if (!q) return; document.querySelectorAll("#chips .chip").forEach((x) => x.classList.remove("on")); state.query = q; state.mode = "normal"; $("waitWrap").hidden = true; state.triage = {}; loadThreads(false); });
+  $("searchForm").addEventListener("submit", (ev) => { ev.preventDefault(); const q = $("q").value.trim(); if (!q) return; document.querySelectorAll("#chips .chip").forEach((x) => x.classList.remove("on")); state.query = q; state.mode = "normal"; $("waitWrap").hidden = true; loadThreads(false); });
   $("fromSel").addEventListener("change", pickFrom);
   if ($("sigPeek")) { $("sigPeek").addEventListener("click", peekSig); $("sigChk").addEventListener("change", () => { $("sigNote").textContent = $("sigChk").checked ? "" : "Not added to this one."; }); }
   $("refreshBtn").addEventListener("click", async () => { try { await invalGmail("search_threads"); } catch {} draftsAt = 0; loadThreads(false); });
