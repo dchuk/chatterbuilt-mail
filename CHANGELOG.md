@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Triage up to 100 threads per press.** `triageMax` (default 40, up to 100) sets how many threads one press sorts, and Triage loads older pages first when the list is shorter. Threads go to Claude in batches (`triageBatch`, default 25), two at a time, and the list fills in as each batch returns. A batch that fails is reported without losing the others. `pageSize` (default 25, up to 50) sets how many threads each page of the list loads.
+- **A model and effort for Triage.** `triageAI`, for example `{ model: "claude-sonnet-5-5", effort: "high" }`, asks for that model and effort on triage calls only. If the model isn't available to the viewer, Claude answers on the default tier. Left `null`, Claude's interface decides, as before.
+
 ## 0.7.5 (2026-11-03)
 
 ### Changed

@@ -30,6 +30,15 @@ The model comes from where the page runs. In Claude, the page asks Claude withou
 |---|---|
 | `defaultModel` | `"claude"` (built in, no setup), or a value from `models` |
 | `models` | Extra models through the OpenRouter connector: `[{ value: "provider/model-slug", label: "Name" }]`. The setup skill looks up real slugs with OpenRouter's `list-models`; don't guess them. The **Model** picker in Settings appears only when this list isn't empty. |
+| `triageAI` | `null` by default. Claude settings for Triage only, when you want a particular model or effort: `{ model: "claude-sonnet-5-5", effort: "high" }`. `effort` is `low`, `medium` or `high`; `modelTier` (`quick`, `default`, `complex`) also works. If the named model isn't available to you, Claude answers on the default tier instead. |
+
+## Triage size
+
+| Key | Default | What it does |
+|---|---|---|
+| `pageSize` | `25` | Threads per page in the list. Gmail allows up to 50. |
+| `triageMax` | `40` | Most threads one **Triage** press sorts, up to 100. If the list is shorter and Gmail has more, Triage loads older pages first. |
+| `triageBatch` | `25` | Threads per AI call while triaging. Batches run two at a time and the list fills in as each one returns. |
 
 ## Tasks and contacts
 

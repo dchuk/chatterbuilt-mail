@@ -972,10 +972,17 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     snippets: [],             // [{ name, text }]; {{firstName}} and {{myName}} are filled in
     lookup: [],               // More context: web lookups run only when you press it: [{ label, server, tool, input with {{personQuery}} {{companyQuery}} {{name}} {{org}} {{domain}} {{email}}, needs: ["companyQuery"] }]
     labelPrefix: "CB",        // Gmail label prefix for snooze, remind-me and morning-run drafts (CB/Snooze/2026-11-05)
+    pageSize: 25,             // threads per page in the list (Gmail allows up to 50)
+    triageMax: 40,            // most threads one Triage press sorts (up to 100); it loads older pages first if the list is shorter
+    triageBatch: 25,          // threads per AI call while triaging; batches run two at a time
+    triageAI: null,           // Claude settings for triage only, e.g. { model: "claude-sonnet-5-5", effort: "high" }; null lets Claude's interface decide
     repoUrl: "https://github.com/mrhinkle/chatterbuilt-mail",
     supportUrl: "https://github.com/mrhinkle/chatterbuilt-mail/issues"
   };
   const GMAIL = "Gmail", ROUTER = "OpenRouter", NOTION = "Notion", CAL = "Google Calendar", CLAY = "Clay", SLACK = "Slack";
+  const PAGE = Math.max(10, Math.min(50, +CONFIG.pageSize || 25));
+  const TRIAGE_MAX = Math.max(1, Math.min(100, +CONFIG.triageMax || 40));
+  const TRIAGE_BATCH = Math.max(5, Math.min(50, +CONFIG.triageBatch || 25));
   const aiLabel = () => (state.model === "claude" ? "Claude" : "OpenRouter");
   const OWNER = CONFIG.ownerName || "the user";
   // Gmail through Composio, with one or more accounts (see CONFIG.gmail). acctIdx is the account on screen; -1 is
@@ -1586,7 +1593,13 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     opts = opts || {};
     if (state.model === "claude") {
       if (!sampleFn) throw { code: "not_granted", message: "Claude sampling unavailable" };
-      const r = await sampleFn(system + "\n\n" + message, { signal: opts.signal, cache: false });
+      const so = { signal: opts.signal, cache: false };
+      // A model or effort only when the copy asks for one (CONFIG.triageAI); otherwise Claude's interface decides.
+      const c = opts.claude;
+      if (c && c.model) so.model = String(c.model);
+      if (c && ["low", "medium", "high"].includes(c.effort)) so.effort = c.effort;
+      if (c && ["quick", "default", "complex"].includes(c.modelTier)) so.modelTier = c.modelTier;
+      const r = await sampleFn(system + "\n\n" + message, so);
       return String((r && r.text) || "").trim();
     }
     const input = { model: state.model, system: system, message: message, max_tokens: opts.max_tokens || 4000, reasoning_effort: opts.effort || "low", timeout_ms: 150000 };
@@ -1791,11 +1804,11 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     try {
       let threads, more;
       if (append && !state.nextToken) {
-        const r = await nextPage(state.query, state.threads, { pageSize: 25, view: "THREAD_VIEW_SUMMARY", cache: { staleTime: 20000, gcTime: 300000 } });
+        const r = await nextPage(state.query, state.threads, { pageSize: PAGE, view: "THREAD_VIEW_SUMMARY", cache: { staleTime: 20000, gcTime: 300000 } });
         if (token !== state.loadToken) return;
         threads = r.threads; more = r.more;
       } else {
-        const input = { query: state.query, pageSize: 25, view: "THREAD_VIEW_SUMMARY" };
+        const input = { query: state.query, pageSize: PAGE, view: "THREAD_VIEW_SUMMARY" };
         if (append) input.pageToken = state.nextToken;
         const p = await call(GMAIL, "search_threads", input, soft ? { cache: false } : { cache: { staleTime: 20000, gcTime: 300000 } });
         if (token !== state.loadToken) return;
@@ -1878,7 +1891,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     if (checking || document.hidden || state.loadingMore || state.sending || !state.threads.length || state.mode === "waiting" || state.mode === "drafts" || state.shownKey !== viewKey()) return;
     checking = true; lastSoft = Date.now(); const key = viewKey(), tok = state.loadToken;
     try {
-      const p = await call(GMAIL, "search_threads", { query: state.query, pageSize: 25, view: "THREAD_VIEW_SUMMARY" }, { cache: false });
+      const p = await call(GMAIL, "search_threads", { query: state.query, pageSize: PAGE, view: "THREAD_VIEW_SUMMARY" }, { cache: false });
       if (p && p.nextPageToken && gxPages[p.nextPageToken]) delete gxPages[p.nextPageToken]; // this check never pages on
       if (state.shownKey !== key || tok !== state.loadToken) return;
       const have = new Map(state.threads.map((t) => [t.id, t])); let n = 0, changed = 0;
@@ -2088,8 +2101,17 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   }
   async function triage() {
     if (!state.threads.length) return;
-    const btn = $("triageBtn"); btn.disabled = true; btn.textContent = "Triaging…";
-    const rows = state.threads.slice(0, 40).map((t) => { const m = (t.messages && t.messages[0]) || {}; return { id: t.id, from: m.sender || "", subject: m.subject || "", preview: (state.preview[t.id] || decodeEnt(m.snippet) || "").slice(0, 120), msgs: t.messageCount || 1 }; });
+    const btn = $("triageBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Triaging…";
+    // Sort up to TRIAGE_MAX threads: when the list is shorter and Gmail has more, load older pages first.
+    const key0 = viewKey();
+    for (let i = 0; i < 6 && state.threads.length < TRIAGE_MAX && state.hasMore && state.mode !== "waiting" && state.mode !== "drafts"; i++) {
+      const before = state.threads.length; btn.textContent = "Loading " + before + "…";
+      try { await loadThreads(true); } catch { break; }
+      if (viewKey() !== key0) { btn.disabled = false; btn.textContent = "Triage"; return; }
+      if (state.threads.length === before) break;
+    }
+    btn.textContent = "Triaging…";
+    const rows = state.threads.slice(0, TRIAGE_MAX).map((t) => { const m = (t.messages && t.messages[0]) || {}; return { id: t.id, from: m.sender || "", subject: m.subject || "", preview: (state.preview[t.id] || decodeEnt(m.snippet) || "").slice(0, 120), msgs: t.messageCount || 1 }; });
     const wantActs = featOn("review") && state.mode !== "waiting";
     const opts = nextOpts();
     let folders = [];
@@ -2108,16 +2130,28 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     ].filter(Boolean);
     const tl = lessonsFor("TRIAGE");
     try {
-      const text = await ask(MARK + " You triage their inbox. Reply with JSON only.",
-        "For each thread decide: 'reply' (a real person is likely waiting on " + OWNER + "), 'read' (worth reading, no reply expected: receipts to file, newsletters they chose, event logistics), or 'skip' (automated, promotional, notification noise). Give a why of at most 8 words."
+      const sys = MARK + " You triage their inbox. Reply with JSON only.";
+      const head = "For each thread decide: 'reply' (a real person is likely waiting on " + OWNER + "), 'read' (worth reading, no reply expected: receipts to file, newsletters they chose, event logistics), or 'skip' (automated, promotional, notification noise). Give a why of at most 8 words."
         + " Then pick the one next step " + OWNER + " should take, as next.do: " + steps.join("; ") + ". Never archive, move, unsubscribe from or mark read a 'reply' thread. When unsure, 'keep'. Today is " + new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) + "."
         + (tl ? "\nLessons from " + OWNER + "'s past corrections (follow them):\n" + tl : "")
-        + "\nReply with only a JSON array of objects {\"id\": string, \"priority\": \"reply\"|\"read\"|\"skip\", \"why\": string, \"next\": {\"do\": string, \"intent\"?: string, \"hint\"?: string, \"folder\"?: string, \"date\"?: string, \"route\"?: string}}, one per input thread, same ids, no other text.\n\n" + JSON.stringify(rows),
-        { max_tokens: 9000 });
-      const out = parseJsonArray(text);
-      if (!out) throw { code: "tool_error", message: "the model didn't return a JSON list" };
+        + "\nReply with only a JSON array of objects {\"id\": string, \"priority\": \"reply\"|\"read\"|\"skip\", \"why\": string, \"next\": {\"do\": string, \"intent\"?: string, \"hint\"?: string, \"folder\"?: string, \"date\"?: string, \"route\"?: string}}, one per input thread, same ids, no other text.\n\n";
+      const chunks = []; for (let i = 0; i < rows.length; i += TRIAGE_BATCH) chunks.push(rows.slice(i, i + TRIAGE_BATCH));
       state.triage = {};
-      out.forEach((r) => { if (!r || !r.id) return; const pr = ["reply", "read", "skip"].includes(r.priority) ? r.priority : "read"; state.triage[String(r.id)] = { priority: pr, why: String(r.why || ""), next: cleanNext(r, pr) }; });
+      let done = 0, bad = 0, lastErr = null, next = 0;
+      const runBatch = async (batch) => {
+        try {
+          const text = await ask(sys, head + JSON.stringify(batch), { max_tokens: 9000, claude: CONFIG.triageAI || null });
+          const out = parseJsonArray(text);
+          if (!out) throw { code: "tool_error", message: "the model didn't return a JSON list" };
+          out.forEach((r) => { if (!r || !r.id) return; const pr = ["reply", "read", "skip"].includes(r.priority) ? r.priority : "read"; state.triage[String(r.id)] = { priority: pr, why: String(r.why || ""), next: cleanNext(r, pr) }; });
+        } catch (e) { bad++; lastErr = e; }
+        done += batch.length;
+        if (chunks.length > 1) { btn.textContent = "Triaging " + Math.min(done, rows.length) + "/" + rows.length + "…"; renderList(); }
+      };
+      // Two batches at a time: the page may run only a couple of Claude calls at once.
+      const lane = async () => { while (next < chunks.length) await runBatch(chunks[next++]); };
+      await Promise.all([lane(), lane()]);
+      if (bad === chunks.length) throw lastErr || { code: "tool_error", message: "triage failed" };
       let nprops = 0;
       if (wantActs) {
         const props = [];
@@ -2133,6 +2167,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
       renderList();
       const sorted = state.threads.filter((t) => state.triage[t.id]).length; const nn = state.threads.filter((t) => (state.triage[t.id] || {}).next).length;
       toast("Sorted " + sorted + " thread" + (sorted === 1 ? "" : "s") + "." + (nn ? " Each row shows a next step; press it to do it, or × to dismiss it. Nothing has changed yet." : "")
+        + (bad ? " " + bad + " of " + chunks.length + " batches didn't come back; press Triage to try again." : "")
         + (nprops ? " " + nprops + " tidy-up" + (nprops === 1 ? "" : "s") + ' also wait in Review. <button type="button" class="btn sm primary" data-review="1">Review</button>' : ""), "", 9000);
     } catch (e) { toast(esc(mcpCopy(e, aiLabel()) || "Triage stopped."), "err"); }
     finally { btn.disabled = false; btn.textContent = "Triage"; }
