@@ -2270,7 +2270,7 @@ body.dash.dash-home .deskhead { display: none; }
       const parts = splitQuoted(body);
       return '<article class="msg' + (collapsed ? " collapsed" : "") + '" data-i="' + i + '" data-mid="' + esc(m.id) + '">'
         + '<div class="mh" draggable="true" title="Drag onto Tasks, or click to collapse"><span class="who">' + esc(nameOf(m.sender)) + '</span><span class="to">to ' + esc((m.toRecipients || []).map(nameOf).join(", ")) + '</span><span class="when">' + esc(fmtDate(m.date)) + '</span></div>'
-        + '<div class="body">' + linkify(parts.main) + (parts.quoted ? '<details><summary class="note">Earlier messages</summary><div class="quoted">' + linkify(parts.quoted) + '</div></details>' : "") + '</div>'
+        + '<div class="body">' + (parts.main || parts.quoted || (m.attachments && m.attachments.length) ? linkify(parts.main) : '<span class="note">No text in this message, just the subject.</span>') + (parts.quoted ? '<details><summary class="note">Earlier messages</summary><div class="quoted">' + linkify(parts.quoted) + '</div></details>' : "") + '</div>'
         + ((m.attachments && m.attachments.length) ? '<div class="att">' + m.attachments.map((a, ai) => '<button type="button" class="attbtn" data-attm="' + esc(m.id) + '" data-atti="' + ai + '" title="Open ' + esc(a.filename || "attachment") + '">' + esc(a.filename || a.mimeType || "attachment") + '</button>').join("") + '</div>' : "")
         + '</article>';
     }).join("");
@@ -5182,7 +5182,7 @@ body.dash.dash-home .deskhead { display: none; }
     reading.querySelectorAll("article.msg").forEach((art) => {
       const body = art.querySelector(".body"); const m = byId[art.dataset.mid];
       mailLater.delete(art);
-      if (full && m && m.htmlBody) { if (art.classList.contains("collapsed")) mailLater.set(art, m.htmlBody); else mountMail(body, m.htmlBody); }
+      if (full && m && m.htmlBody && m.htmlBody.trim()) { if (art.classList.contains("collapsed")) mailLater.set(art, m.htmlBody); else mountMail(body, m.htmlBody); }
       else if (!full) {
         const pm = ((state.thread && state.thread.messages) || []).find((x) => x.id === art.dataset.mid) || {};
         const parts = splitQuoted(String(pm.plaintextBody || pm.snippet || "").replace(/\r/g, ""));

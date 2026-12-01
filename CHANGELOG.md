@@ -13,6 +13,7 @@
 - **Triage works down the inbox.** Each press sorts the next threads nobody has sorted yet, so pressing again keeps going instead of re-sorting the newest ones. Earlier results stay on screen, survive switching views and searching, and are kept in the browser for 14 days (up to 1,500 threads), so a big inbox can be sorted over several sittings. A thread with new messages since it was sorted is sorted again. When everything in view is sorted, Triage says so.
 
 ### Fixed
+- **A message with no text showed an empty box.** It now says there's no text, just the subject, in both the plain and formatted views.
 - **Loading older mail after Triage.** Paging used the last row as the oldest thread, which after sorting could be a recent one. It now uses the oldest thread by date.
 
 ## 0.7.5 (2026-11-03)
