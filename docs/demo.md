@@ -12,8 +12,10 @@ Each section links to its guide.
 |---|---|
 | ![The dashboard](images/dashboard.webp) | ![A thread opened from a lane](images/dashboard-thread.webp) |
 | Lanes of work instead of an inbox list | A thread from the Reply lane, with Prev, Next and the way back |
-| ![Search on the dashboard](images/dashboard-search.webp) | <img src="images/phone-dashboard.webp" alt="The dashboard on a phone" width="220"> |
-| A search as its own lane | On a phone |
+| ![Search on the dashboard](images/dashboard-search.webp) | ![Drafts ready after Check all](images/dashboard-drafts.webp) |
+| A search as its own lane | Check all on Drafts ready, and Clear out with a row kept |
+| <img src="images/phone-dashboard.webp" alt="The dashboard on a phone" width="220"> | |
+| On a phone | |
 
 ## Start of day · [today.md](today.md)
 

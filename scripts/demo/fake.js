@@ -183,7 +183,8 @@ module.exports = function fake() {
         if (tool === 'get_message') return P({ id: input.messageId, raw: input.messageId === 'mt5' ? unsubRaw : input.messageId === 'mt8' ? cwRaw : b64('Subject: x\r\n\r\nbody') });
         if (tool === 'list_drafts') {
           const gone = (id) => (window.__sentDrafts || []).includes(id) || (window.__deletedDrafts || []).includes(id);
-          if ((input || {}).view === 'DRAFT_VIEW_METADATA_ONLY' && window.__draftsTab !== false) return P({ drafts: Object.values(DRAFT_FULL).filter((d) => !gone(d.id)).map((d) => ({ id: d.id, threadId: d.threadId, toRecipients: d.toRecipients, ccRecipients: d.ccRecipients, date: d.date, viewUrl: d.viewUrl })) });
+          const made = (window.__createdDrafts || []).filter((c) => !gone(c._id)).map((c) => ({ id: c._id, threadId: c._thread, toRecipients: c.to, date: new Date().toISOString() }));
+          if ((input || {}).view === 'DRAFT_VIEW_METADATA_ONLY' && window.__draftsTab !== false) return P({ drafts: made.concat(Object.values(DRAFT_FULL).filter((d) => !gone(d.id)).map((d) => ({ id: d.id, threadId: d.threadId, toRecipients: d.toRecipients, ccRecipients: d.ccRecipients, date: d.date, viewUrl: d.viewUrl }))) });
           return P({ drafts: DRAFTS.drafts.filter((d) => !gone(d.id)) });
         }
         // Tests: window.__draftHtml[id] gives a draft this HTML.
@@ -191,6 +192,8 @@ module.exports = function fake() {
         if (tool === 'get_draft' && window.__outlookDraft && (input || {}).draftId === 'd1' && (input || {}).messageFormat !== 'MINIMAL') return P(Object.assign({}, DRAFT_FULL.d1, { htmlBody: OUTLOOK_HTML, plaintextBody: OUTLOOK_TEXT.replace(/\r\n/g, '\n') }));
         if (tool === 'get_draft') { const d = DRAFT_FULL[(input || {}).draftId]; if (!d) return P({}); if ((input || {}).messageFormat === 'MINIMAL') { const m = Object.assign({}, d); delete m.plaintextBody; delete m.htmlBody; return P(m); } return P(d); }
         if (tool === 'update_draft') { const d = DRAFT_FULL[(input || {}).draftId]; if (d) { if (input.htmlBody) d.htmlBody = input.htmlBody; if (input.body) d.plaintextBody = input.body; if (input.subject) d.subject = input.subject; if (input.to) d.toRecipients = input.to; } return P({ id: input.draftId }); }
+        // window.__createdDrafts lists what create_draft was given (the dashboard's reply buttons write drafts).
+        if (tool === 'create_draft') { const n = (window.__createdDrafts = window.__createdDrafts || []).push(Object.assign({}, input, { _id: 'dnew' + (((window.__createdDrafts || []).length) + 1), _thread: String((input || {}).replyToMessageId || '').replace(/^m/, '') })); return P({ id: 'dnew' + n, viewUrl: 'https://mail.google.com/mail/u/0/#drafts' }); }
         if (tool === 'delete_draft') {
           // Tests: window.__slowDelete waits that many ms; window.__delete404 answers like Gmail for a draft that's already gone.
           if (window.__slowDelete) await new Promise((r) => setTimeout(r, window.__slowDelete));

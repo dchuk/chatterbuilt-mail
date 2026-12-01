@@ -33,13 +33,38 @@ Starred threads go to the top of their lane. A thread with a draft waiting in Gm
 
 Each lane shows six rows; **Show all** opens the rest. The strip under the date jumps to a lane and shows each count. Empty lanes fold to one line.
 
-Every row has its next step as a button, the same one Triage gives in the list layout, and an **Open in Gmail** link. Press the step to do it, or **×** to dismiss it (that teaches Triage, like it does in the list). Reply steps open the thread and draft the reply for you to edit; nothing is sent.
+Every row has its next step as a button, the same one Triage gives in the list layout, **✓ Done**, and an **Open in Gmail** link. Press the step to do it, or **×** to dismiss it (that teaches Triage, like it does in the list).
 
-Section buttons:
+### Reply buttons draft into Gmail
 
-- **Clear out → Clear N** archives each row, or files it in the folder Triage suggested, after one confirmation, with one Undo. Unsubscribe suggestions are left out: each one needs its own click, because an unsubscribe can't be undone. **Review N** opens the suggestions waiting in Review.
+**Say yes**, **Decline**, **Ask a question**, **Offer a call** and **Follow up later** don't open anything. Claude writes the reply in your voice (matched to how you write to that person) and saves it to Gmail as a draft on the thread. You stay on the dashboard, the row moves to **Drafts ready**, and the toast has **Open in Gmail** and **Undo** (which deletes the draft). Nothing is sent. Press several in a row and they draft side by side.
+
+**Nudge** in Waiting on others does the same with a short follow-up.
+
+To read the thread, see the context panel or use **3 options** and the pre-send check first, click the row instead of the button.
+
+### Done
+
+**✓ Done** archives the thread in Gmail, with Undo. It's the same as archiving in Gmail: either way it leaves the dashboard.
+
+### Drafts ready
+
+Each draft shows who it's to, its subject and its first line, with **Open in Gmail**. Click a row for the Drafts walkthrough: the message it answers, the editor, the checklist, Save and Send.
+
+**Check all** runs the walkthrough's **Check it for me** on every draft, two at a time: Claude reads each one against the message it answers and your writing rules and goes through the checklist (answers everything, names and dates right, promises only what you mean, the right people, tone, nothing missing). Each row then says **Looks good** or what to look at, and that draft's checklist is filled in when you open it. It never changes a draft, and it runs only when you press it (one Claude call per draft).
+
+![Drafts ready after Check all, and Clear out with one row unticked](images/dashboard-drafts.webp)
+
+### Clear out
+
+Everything here has a step that takes it out of the inbox: archive, file in a folder, or what one of your rules says. Suggestions waiting in Review show on their row (*Rule: Move to Finance*), so Review is part of this lane; **Tools → Review** still opens the whole queue.
+
+Each row has a box, ticked. **Clear N** does each ticked row's own step after one confirmation, with one Undo. Untick anything you want to keep: when you clear, unticked rows move to Worth reading and Triage hears it as a correction. Unsubscribe suggestions have no box and stay out of Clear: each one needs its own click, because an unsubscribe can't be undone.
+
+### Other section buttons
+
 - **Worth reading → Mark N read.**
-- **Drafts ready → Review one at a time** opens the Drafts walkthrough.
+- **Drafts ready → Review one at a time** opens the Drafts walkthrough at the first draft.
 
 ## Working through a lane
 
@@ -75,8 +100,9 @@ The lanes stack in one column, with the lane strip at the top. Tap a row to open
 
 ## What it touches
 
-- **Gmail:** reads the inbox, your sent mail (for Waiting) and your drafts. Nothing changes until you press a row's step, a section button, or an action on a thread; those work exactly as they do in the list layout, with Undo where the list has it.
-- **The AI:** sorting sends the sender, subject and preview of each unsorted inbox thread, as Triage does.
+- **Gmail:** reads the inbox, your sent mail (for Waiting) and your drafts. Nothing changes until you press something. Reply buttons and Nudge create a draft (`create_draft`); Undo deletes it (`delete_draft`). Done, Clear, Mark read and a rule's suggestion change labels, with Undo. Nothing is ever sent from the dashboard itself; sending happens in Gmail, or from a thread or the Drafts walkthrough.
+- **The AI:** sorting sends the sender, subject and preview of each unsorted inbox thread, as Triage does. A reply button sends the thread and, with *My tone with them* on, a few of your earlier emails to that person. Check all sends each draft and the message it answers.
+- Read-only mode blocks every one of these writes.
 
 ## Related
 

@@ -665,6 +665,18 @@ body.dash.dash-home .deskhead { display: none; }
 .lrow .lt .lgm:hover { color: var(--accent); background: var(--accent-soft); }
 .pill.age { background: var(--warm-soft); color: var(--warm); text-transform: none; letter-spacing: 0; }
 .pill.star { background: rgba(217, 119, 6, 0.12); color: #b45309; text-transform: none; letter-spacing: 0; }
+.lrow.hask { padding-left: 36px; }
+.lrow .lchk { position: absolute; left: 8px; top: 7px; width: 24px; height: 24px; display: grid; place-items: center; cursor: pointer; }
+.lrow .lchk input { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.lrow.unticked .lw, .lrow.unticked .ls { opacity: 0.55; }
+.lrow .ldone { font: inherit; font-size: 11.5px; font-weight: 600; border: 1px solid var(--line); background: var(--field); color: var(--muted); border-radius: 5px; padding: 1px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.lrow .ldone:hover { color: var(--ok); border-color: rgba(21, 128, 61, 0.4); background: var(--ok-soft); }
+.lrow .lt .lact { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+.lrow .lt .lact .lgm { margin-left: 0; }
+.lrow .lbusy { display: inline-flex; align-items: center; color: var(--accent); font-weight: 600; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); text-transform: none; letter-spacing: 0; }
+.pill.warn { background: var(--warm-soft); color: var(--warm); text-transform: none; letter-spacing: 0; }
+.pill.prop { background: var(--violet-soft); color: var(--violet); text-transform: none; letter-spacing: 0; }
 .lfoot { padding: 6px 12px 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
 .lempty { padding: 0 12px 10px; font-size: 12.5px; color: var(--muted); }
 
@@ -1186,6 +1198,7 @@ body.dash.dash-home .deskhead { display: none; }
     if (!u) { toast("Nothing to undo. Sent mail can't be unsent from here.", "", 3500); return; }
     toast('<span class="spin"></span>Undoing ' + esc(u.label) + "…", "", 30000);
     try {
+      if (u.draft) { await call(GMAIL, "delete_draft", Object.assign({ draftId: u.draft.id }, draftAcct(u.draft)), { cache: false }); dropDraftLocally(u.draft); }
       for (const op of u.ops) await threadOp(op.threadId, op.remove, op.add);
       try { await invalGmail(); } catch {}
       toast("Undid " + esc(u.label) + ".", "ok", 4000); loadThreads(false);
@@ -2311,25 +2324,37 @@ body.dash.dash-home .deskhead { display: none; }
   // Clear: archive each FYI thread, or file it where Triage suggested. Read: mark a section read. One Undo covers it all.
   async function bulkGroup(pri, kind) {
     if (state.readOnly) { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
-    // pri "dash": the dashboard's Clear out lane (less its unsubscribes, which each need a click) or Worth reading lane.
-    const ts = pri === "dash" ? (kind === "clear" ? dashLanes().clear.filter((t) => { const n = (state.triage[t.id] || {}).next; return !(n && n.do === "unsub"); }) : dashLanes().read.filter(isUnreadT))
+    // pri "dash": the dashboard's Clear out lane (its ticked rows, less unsubscribes, which each need a click) or
+    // Worth reading lane. Each Clear out row gets its own step (clearStep): a rule's suggestion, a folder, or archive.
+    const dashClear = pri === "dash" && kind === "clear";
+    const kept = dashClear ? dashLanes().clear.filter((t) => clearStep(t) && state.dashUntick.has(t.id)) : [];
+    const ts = pri === "dash" ? (kind === "clear" ? dashLanes().clear.filter((t) => clearStep(t) && !state.dashUntick.has(t.id)) : dashLanes().read.filter(isUnreadT))
       : state.threads.filter((t) => (state.triage[t.id] || {}).priority === pri && (kind !== "read" || isUnreadT(t)));
     if (!ts.length) return;
     const ops = []; let err = null, filed = 0;
     for (const t of ts) {
-      const n = (state.triage[t.id] || {}).next; const mv = kind === "clear" && n && n.do === "move" && n.labelId;
-      const add = mv ? [n.labelId] : []; const remove = kind === "clear" ? (n && n.do === "read" ? ["INBOX", "UNREAD"] : ["INBOX"]) : ["UNREAD"];
+      const st = dashClear ? clearStep(t) : null;
+      const n = (state.triage[t.id] || {}).next; const mv = st ? st.op === "move" : kind === "clear" && n && n.do === "move" && n.labelId;
+      const add = st ? st.add : mv ? [n.labelId] : []; const remove = st ? st.remove : kind === "clear" ? (n && n.do === "read" ? ["INBOX", "UNREAD"] : ["INBOX"]) : ["UNREAD"];
       toast('<span class="spin"></span>' + (kind === "clear" ? "Clearing " : "Marking read ") + (ops.length + 1) + " of " + ts.length + "…", "", 30000);
       try {
         const who = senderOf(t.id);
         await threadOp(t.id, add, remove); ops.push({ threadId: t.id, add: add, remove: remove });
-        if (kind === "clear") { if (mv) filed++; recordAction(who, mv ? "move" : "archive", mv ? { labelId: n.labelId, name: n.labelName } : null, 0.5); }
+        if (st) { if (mv) filed++; if (!st.prop || st.prop.source !== "rule") recordAction(who, st.op, st.label, 0.5); }
+        else if (kind === "clear") { if (mv) filed++; recordAction(who, mv ? "move" : "archive", mv ? { labelId: n.labelId, name: n.labelName } : null, 0.5); }
       } catch (e) { err = e; break; }
     }
     if (ops.length) pushUndo(kind === "clear" ? "clear " + ops.length : "mark " + ops.length + " read", ops);
     const done = new Set(ops.map((o) => o.threadId));
+    if (dashClear && !err && kept.length) {
+      // Unticked rows are a correction: Triage hears it, and they move to Worth reading instead of waiting to be cleared.
+      recordRejects(kept.map((t) => { const st = clearStep(t); const m = tMsg(t); const tri = state.triage[t.id]; return { op: st.op, labelName: st.label ? st.label.name : "", from: nameOf(m.sender) || "", subject: cleanSubject(m.subject), why: (tri && tri.why) || "", source: st.prop ? st.prop.source : "triage" }; }));
+      kept.forEach((t) => { const tri = state.triage[t.id]; if (tri) { tri.keep = true; tri.next = null; } }); dropProposals(kept.map((t) => t.id)); saveTriage();
+    }
+    if (dashClear) state.dashUntick.clear();
     if (kind === "clear") {
-      state.threads = state.threads.filter((t) => !done.has(t.id)); dropProposals([...done]);
+      const gone = new Set(ops.filter((o) => o.remove.includes("INBOX")).map((o) => o.threadId));
+      state.threads = state.threads.filter((t) => !gone.has(t.id)); dropProposals([...done]);
       if (done.has(state.selectedId)) clearDesk("Cleared");
       $("countText").textContent = state.threads.length + (state.estimate ? " of ~" + Math.max(state.estimate - ops.length, state.threads.length) : "");
     } else state.threads.forEach((t) => { if (done.has(t.id)) (t.messages || []).forEach((m) => { m.labelIds = (m.labelIds || []).filter((l) => l !== "UNREAD"); }); });
@@ -4379,6 +4404,7 @@ body.dash.dash-home .deskhead { display: none; }
   // next. A thread opened from a lane remembers the lane, so Prev, Next, j and k step through it, and archiving,
   // moving, snoozing or sending moves on to the next one. When the lane runs out you're back on the dashboard.
   const LANE_ROWS = 6;
+  state.dashBusy = {}; state.dashUntick = new Set(); state.dashChk = {}; state.dashChkRun = null;
   state.dashOpen = {}; state.dashLane = null; state.dashSearch = null; state.dashWait = { at: 0, threads: [], busy: false, err: "" };
   const tMsg = (t) => (t && t.messages && t.messages[0]) || {};
   const tDate = (t) => Date.parse(tMsg(t).date) || 0;
@@ -4391,10 +4417,12 @@ body.dash.dash-home .deskhead { display: none; }
     const L = { reply: [], later: [], read: [], clear: [], unsorted: [] };
     const ts = state.mode === "normal" ? state.threads : [];
     ts.forEach((t) => {
-      const tri = state.triage[t.id]; const n = tri && tri.next;
-      if (!tri) { L.unsorted.push(t); return; }
+      const tri = state.triage[t.id]; const n = tri && tri.next; const pr = dashProp(t.id);
+      if (!tri) { (pr ? L.clear : L.unsorted).push(t); return; }
       if (n && DO_LATER.includes(n.do)) { L.later.push(t); return; }
       if (tri.priority === "reply") { if (!state.draftMap[t.id] && !isMe(tMsg(t).sender)) L.reply.push(t); return; }
+      if (tri.keep) { L.read.push(t); return; } // you unticked it in Clear out: it stays, and stays out of Clear
+      if (pr) { L.clear.push(t); return; }      // a rule or Triage suggestion waiting in Review
       if (tri.priority === "read" && !(n && DO_CLEAR.includes(n.do))) { L.read.push(t); return; }
       L.clear.push(t);
     });
@@ -4407,6 +4435,16 @@ body.dash.dash-home .deskhead { display: none; }
     L.waiting = featOn("waiting") ? state.dashWait.threads.slice() : [];
     L.drafts = featOn("drafts") ? (state.draftsAll || []).slice() : [];
     return L;
+  }
+  // Review's suggestions (from your rules, and Triage's archives and moves) show in Clear out with the row they're for.
+  const dashProp = (id) => (featOn("review") ? state.queue.find((p) => p.threadId === id) || null : null);
+  // What Clear does to a row: a rule's suggestion first, then Triage's step (file it, mark read and archive, or archive).
+  function clearStep(t) {
+    const pr = dashProp(t.id); const n = (state.triage[t.id] || {}).next;
+    if (pr && (pr.source === "rule" || !n || !DO_CLEAR.includes(n.do))) return { prop: pr, op: pr.op, add: pr.op === "move" ? [pr.labelId] : pr.op === "star" ? ["STARRED"] : [], remove: pr.op === "archive" || pr.op === "move" ? ["INBOX"] : pr.op === "read" ? ["UNREAD"] : [], label: pr.labelId ? { labelId: pr.labelId, name: pr.labelName } : null };
+    if (n && n.do === "unsub") return null; // each unsubscribe needs its own click: it can't be undone
+    if (n && n.do === "move" && n.labelId) return { op: "move", add: [n.labelId], remove: ["INBOX"], label: { labelId: n.labelId, name: n.labelName } };
+    return { op: "archive", add: [], remove: n && n.do === "read" ? ["INBOX", "UNREAD"] : ["INBOX"], label: null };
   }
   const LANES = () => [
     ["reply", "Reply", "Nobody in your inbox is waiting on you."], ["drafts", "Drafts ready", "No drafts waiting in Gmail."], ["later", laterTitle(), "Nothing to schedule or hand off."],
@@ -4424,21 +4462,39 @@ body.dash.dash-home .deskhead { display: none; }
     const days = Math.floor((Date.now() - tDate(t)) / 864e5);
     const when = t.waiting ? '<span class="pill age">waiting ' + Math.max(1, Math.floor(state.age[t.id] || 0)) + 'd</span>' : k === "reply" && days >= 1 ? '<span class="pill age">' + days + 'd</span>' : '<span class="ld">' + esc(fmtDate(m.date)) + '</span>';
     const A = isAll() ? acctById(t.acct) : null; const ac = A ? acctColor(A) : "";
-    const step = k === "waiting" ? (featOn("waiting") ? '<span class="nx"><button type="button" class="nxgo" data-dnudge="' + esc(t.id) + '" title="Open it and draft a short follow-up. Nothing is sent.">' + raSvg("reply") + '<span>Nudge</span></button></span>' : "")
+    const pr = k === "clear" ? dashProp(t.id) : null; const useProp = pr && (pr.source === "rule" || !(tri && tri.next));
+    const busy = state.dashBusy[t.id];
+    const step = busy ? '<span class="lbusy"><span class="spin"></span>' + esc(busy) + '</span>'
+      : k === "waiting" ? (featOn("waiting") ? '<span class="nx"><button type="button" class="nxgo" data-dnudge="' + esc(t.id) + '" data-mut title="Draft a short follow-up into Gmail. Nothing is sent.">' + raSvg("reply") + '<span>Nudge</span></button></span>' : "")
+      : useProp ? '<span class="nx"><button type="button" class="nxgo" data-dprop="' + esc(t.id) + '" data-mut title="' + esc((pr.source === "rule" ? "Your rule" : "Suggested") + (pr.why ? ": " + pr.why : "")) + '">' + raSvg(pr.op === "move" ? "move" : pr.op === "star" ? "star" : pr.op === "read" ? "read" : "archive") + '<span>' + esc((pr.source === "rule" ? "Rule: " : "") + opLabel(pr)) + '</span></button><button type="button" class="nxx" data-dpropx="' + esc(t.id) + '" title="Not this one" aria-label="Dismiss suggestion">×</button></span>'
       : tri && tri.next ? nextChip(t, tri.next) : "";
-    return '<div class="lrow' + (unread ? " unread" : "") + '" role="button" tabindex="0" data-lopen="' + esc(t.id) + '" data-lane="' + esc(k) + '">'
+    const tickable = k === "clear" && !!clearStep(t); const ticked = tickable && !state.dashUntick.has(t.id);
+    const done = ["reply", "later", "read", "clear"].includes(k) ? '<button type="button" class="ldone" data-ddone="' + esc(t.id) + '" data-mut title="Done: archive it. Undo puts it back.">✓ Done</button>' : "";
+    return '<div class="lrow' + (unread ? " unread" : "") + (tickable ? " hask" : "") + (tickable && !ticked ? " unticked" : "") + '" role="button" tabindex="0" data-lopen="' + esc(t.id) + '" data-lane="' + esc(k) + '">'
+      + (tickable ? '<label class="lchk" title="' + (ticked ? "Clear takes this one. Untick to keep it." : "Kept: Clear leaves it.") + '"><input type="checkbox" data-dtick="' + esc(t.id) + '"' + (ticked ? " checked" : "") + ' aria-label="Include in Clear: ' + esc(who) + '"></label>' : "")
       + '<span class="lw">' + esc(who) + '</span>' + when
       + '<span class="ls">' + esc(m.subject || "(no subject)") + '</span>'
       + '<span class="lt">' + (A ? '<span class="pill acct"' + (ac ? ' style="--acc:' + ac + '"' : "") + '>' + esc(A.label || A.email || "account") + '</span>' : "") + (tStar(t) ? '<span class="pill star">starred</span>' : "")
+      + (k === "waiting" && state.draftMap[t.id] ? '<span class="pill drafted">draft in Gmail</span>' : "")
       + (tri && tri.why && k !== "waiting" ? '<span class="why">' + esc(tri.why) + '</span>' : "") + step
-      + '<a class="lgm" href="' + esc(gmailUrl(t)) + '" target="_blank" rel="noopener" title="Open in Gmail" aria-label="Open in Gmail">' + raSvg("gmail") + '</a></span></div>';
+      + '<span class="lact">' + done + '<a class="lgm" href="' + esc(gmailUrl(t)) + '" target="_blank" rel="noopener" title="Open in Gmail" aria-label="Open in Gmail">' + raSvg("gmail") + '</a></span></span></div>';
   }
+  // A check holds while the draft is unchanged: Gmail gives a draft a new message id and date on every save. A draft
+  // the dashboard just wrote has neither yet, so its check holds by draft id until Gmail lists it.
+  const dSig = (d) => (d.date || "") + "|" + (d.messageId || "");
+  const dChkFor = (d) => { const c = state.dashChk[d.id]; return c && (c.sig === dSig(d) || c.local) ? c : null; };
   function draftLaneRow(d) {
-    const x = draftWhoSubj(d);
+    const x = draftWhoSubj(d); const cur = dChkFor(d);
+    const run = state.dashChkRun && state.dashChkRun.now === d.id;
+    const chip = run ? '<span class="lbusy"><span class="spin"></span>Checking…</span>'
+      : cur && cur.err ? '<span class="pill warn" title="' + esc(cur.err) + '">Couldn\'t check</span>'
+      : cur ? (cur.bad ? '<span class="pill warn" title="' + esc(cur.notes.join(" · ")) + '">' + cur.bad + ' to look at</span><span class="why">' + esc(cur.notes[0] || "") + '</span>' : '<span class="pill ok">Looks good</span>')
+      : dChecked()[d.id] ? '<span class="pill ok">Checked</span>' : "";
     return '<div class="lrow" role="button" tabindex="0" data-tdraft="' + esc(d.id) + '">'
       + '<span class="lw">To ' + esc(x.to) + '</span><span class="ld">' + esc(fmtDate((d._meta && d._meta.date) || d.date)) + '</span>'
       + '<span class="ls">' + esc(x.subj) + '</span>'
-      + (d._meta && d._meta.snippet ? '<span class="lt"><span class="why">' + esc(d._meta.snippet) + '</span>' + (d.viewUrl ? '<a class="lgm" href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener" title="Open in Gmail" aria-label="Open in Gmail">' + raSvg("gmail") + '</a>' : "") + '</span>' : "")
+      + '<span class="lt">' + chip + (!cur || !cur.bad ? (d._meta && d._meta.snippet ? '<span class="why">' + esc(d._meta.snippet) + '</span>' : "") : "")
+      + '<span class="lact">' + (d.viewUrl ? '<a class="lgm" href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener" title="Open this draft in Gmail">' + raSvg("gmail") + 'Open in Gmail</a>' : "") + '</span></span>'
       + '</div>';
   }
   function laneCard(k, title, items, empty, extra) {
@@ -4463,10 +4519,15 @@ body.dash.dash-home .deskhead { display: none; }
       : busy ? '<div class="dsort"><span class="spin"></span>' + esc($("triageBtn").textContent.replace(/…$/, "")) + '…</div>'
       : unsorted || state.hasMore ? '<div class="dsort">' + (unsorted ? unsorted + " inbox thread" + (unsorted === 1 ? " isn't" : "s aren't") + " sorted yet." : "Older inbox mail isn't loaded or sorted.") + ' <button type="button" class="btn sm" data-dsort="1">Sort next ' + TRIAGE_MAX + '</button></div>' : "";
     const lc = (k) => { const x = lanes.find((y) => y[0] === k); const items = L[k] || [];
-      const extra = k === "clear" ? (() => { const can = items.filter((t) => { const n = (state.triage[t.id] || {}).next; return !(n && n.do === "unsub"); }).length; return (featOn("review") && state.queue.length ? '<button type="button" class="lsb" data-dreview="1">Review ' + state.queue.length + '</button>' : "") + (can ? '<button type="button" class="lsb" data-bulk="clear" data-k="dash" data-mut title="Archive these, or file each in the folder Triage suggested. Unsubscribes are left for you. Undo puts them back.">Clear ' + can + '</button>' : ""); })()
+      const extra = k === "clear" ? (() => {
+          const can = items.filter((t) => clearStep(t) && !state.dashUntick.has(t.id)).length; const unsub = items.filter((t) => !clearStep(t)).length;
+          const shown = new Set(items.map((t) => t.id)); const elsewhere = featOn("review") ? state.queue.filter((p) => !shown.has(p.threadId)).length : 0;
+          return (unsub ? '<span class="note">' + unsub + ' unsubscribe' + (unsub === 1 ? " needs" : "s need") + ' a click</span>' : "")
+            + (elsewhere ? '<button type="button" class="lsb" data-dreview="1" title="Suggestions for threads not on the dashboard">Review ' + elsewhere + ' more</button>' : "")
+            + (can ? '<button type="button" class="lsb" data-bulk="clear" data-k="dash" data-mut title="Does each ticked row\'s step: archive, file in its folder, or what your rule says. Unsubscribes are left for you. Undo puts them back.">Clear ' + can + '</button>' : ""); })()
         : k === "read" ? (() => { const u = items.filter(isUnreadT).length; return u ? '<button type="button" class="lsb" data-bulk="read" data-k="dash" data-mut title="Mark these read">Mark ' + u + ' read</button>' : ""; })()
         : k === "waiting" && state.dashWait.busy ? '<span class="spin"></span>'
-        : k === "drafts" && L.drafts.length ? '<button type="button" class="lsb" data-today="drafts">Review one at a time</button>' : "";
+        : k === "drafts" && L.drafts.length ? (state.dashChkRun ? '<span class="note">Checking ' + state.dashChkRun.done + ' of ' + state.dashChkRun.n + '…</span>' : '<button type="button" class="lsb" data-dcheckall="1" title="Claude reads each draft against the message it answers and your rules, and notes anything to fix. Nothing is changed.">Check all</button>') + '<button type="button" class="lsb" data-today="drafts">Review one at a time</button>' : "";
       const empty = k === "waiting" && state.dashWait.err ? state.dashWait.err : k === "waiting" && !state.dashWait.at ? "Checking sent mail…" : k === "drafts" && !state.draftsAll ? (state.draftsErr ? "Couldn't check Gmail Drafts. Refresh to try again." : "Checking Gmail Drafts…") : x[2];
       return laneCard(k, x[1], items, empty, extra); };
     const show = (k) => (k === "drafts" ? featOn("drafts") : k === "waiting" ? featOn("waiting") : tri);
@@ -4532,6 +4593,72 @@ body.dash.dash-home .deskhead { display: none; }
     if (state.mode === "drafts") { clickChip("inbox"); return; }
     clearDesk(word); app.dataset.view = "list";
   }
+  // A reply step pressed on the dashboard: Claude writes the reply in your voice and it goes into Gmail as a draft on
+  // the thread. Nothing is sent, and you stay on the dashboard; the thread moves to Drafts ready. Undo deletes the draft.
+  async function dashDraft(id, intent, hint) {
+    if (state.readOnly) { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
+    if (state.dashBusy[id]) return;
+    state.dashBusy[id] = "Drafting…"; renderTodaySoon(); let stage = GMAIL;
+    try {
+      const full = await fetchThread(id); const last = lastMessage(full);
+      if (!last) throw { code: "tool_error", message: "the thread came back empty" };
+      const own = isOwn(last); const to = own ? counterpart(last) : [emailOf(last.sender)];
+      if (!to.length) throw { code: "tool_error", message: "there's no one to reply to on this thread" };
+      stage = aiLabel(); const ctx = await draftContext(Object.assign({}, full, { _id: id }));
+      const body = String(await ask(voicePrompt(), "What the reply should do: " + (INTENTS[intent] || "Write the reply this thread needs.") + (hint ? " Specifically: " + hint : "") + ctx.text + "\n\nThe thread (newest message last):\n\n" + threadText(full, 14000), { max_tokens: 4000 }) || "").trim();
+      if (!body) throw { code: "tool_error", message: "the draft came back empty" };
+      stage = GMAIL; state.dashBusy[id] = "Saving to Gmail…"; renderTodaySoon();
+      const subj = /^re:/i.test(last.subject || "") ? last.subject : "Re: " + (last.subject || "");
+      // One write, never retried: if it failed partway the draft may still be there.
+      const p = await call(GMAIL, "create_draft", { replyToMessageId: last.id, to: to, subject: subj, body: body, includeSignature: featOn("signature") && sigOn() }, { cache: false });
+      const did = (p && (p.id || (p.draft && p.draft.id))) || "";
+      const tri = state.triage[id]; if (tri && tri.next && tri.next.do === "reply") { tri.next = null; saveTriage(); }
+      const now = new Date().toISOString();
+      const d = { id: did, threadId: id, date: now, toRecipients: to, viewUrl: (p && p.viewUrl) || "", _meta: { subject: subj, snippet: body.replace(/\s+/g, " ").slice(0, 160), to: to, date: now } };
+      if (GX && did && gxOwner["d:" + did]) d.acct = gxOwner["d:" + did];
+      if (did) { state.draftMap[id] = d; state.draftsAll = [d].concat((state.draftsAll || []).filter((x) => x.id !== did)); state.undo.push({ label: "the draft", ops: [], draft: d }); if (state.undo.length > 20) state.undo.shift(); }
+      draftsAt = 0; setTimeout(() => loadDraftsMap(true), 5000);
+      toast("Drafted " + (own ? "a follow-up to " + esc((last.toRecipients || []).filter((x) => !isMe(x)).map(nameOf).join(", ") || to.join(", ")) : "a reply to " + esc(nameOf(last.sender))) + " in Gmail. Nothing was sent." + (d.viewUrl ? ' <a class="btn sm" href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener">Open in Gmail</a>' : "") + (did ? undoBtn() : ""), "ok", 9000);
+    } catch (e) {
+      const amb = stage === GMAIL && e && (e.code === "server_unavailable" || e.code === "upstream_error");
+      toast(esc(mcpCopy(e, stage) || "Stopped.") + (amb ? " Check Gmail Drafts before trying again." : ""), "err", 9000);
+    } finally { delete state.dashBusy[id]; renderTodaySoon(); }
+  }
+  // A Review suggestion pressed on its row.
+  async function applyDashProp(id) {
+    const t = state.threads.find((x) => x.id === id); const st = t && clearStep(t); if (!st || !st.prop) return;
+    if (state.readOnly) { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
+    try {
+      await threadOp(id, st.add, st.remove); pushUndo(opLabel(st.prop).toLowerCase(), [{ threadId: id, add: st.add, remove: st.remove }]);
+      if (st.prop.source !== "rule") recordAction({ addr: st.prop.fromEmail, name: st.prop.from, subject: st.prop.subject }, st.op, st.label);
+      dropProposals([id]); if (st.remove.includes("INBOX")) state.threads = state.threads.filter((x) => x.id !== id);
+      try { await invalGmail(); } catch {}
+      renderList(); toast(esc(opLabel(st.prop)) + "." + undoBtn(), "ok", 6000);
+    } catch (e) { toast(esc(mcpCopy(e, GMAIL)), "err", 8000); }
+  }
+  // Drafts ready → Check all: the same checklist as Check it for me in the Drafts tab, run on every draft, two at a
+  // time. The result shows on each row and fills in that draft's checklist; nothing in the draft changes.
+  async function checkAllDrafts() {
+    if (state.dashChkRun) return;
+    const todo = (state.draftsAll || []).filter((d) => d.id && !(dChkFor(d) && !dChkFor(d).err));
+    if (!todo.length) { toast("Every draft here is already checked.", "ok", 3000); return; }
+    const R = state.dashChkRun = { n: todo.length, done: 0, now: null }; let i = 0; renderDash();
+    const one = async (d) => {
+      const full = await draftWhole(d); if (!full) throw { code: "tool_error", message: "couldn't read it here" };
+      let theirs = null;
+      if (d.threadId) { try { const t = await fetchThread(d.threadId); theirs = ((t && t.messages) || []).filter((m) => !(m.labelIds || []).includes("DRAFT") && m.id !== full.id && !isOwn(m)).pop() || null; } catch { /* checked without it */ } }
+      const o = await draftCheckAsk({ to: (full.toRecipients || d.toRecipients || []).join(", "), cc: (full.ccRecipients || []).join(", "), bcc: (full.bccRecipients || []).join(", "), subject: full.subject || "", body: draftText(full), ctx: "", theirs: theirs });
+      const ticks = {}; DRAFT_CHECKS.forEach(([k]) => { const r = o[k] || {}; ticks[k] = { on: r.ok === true, note: String(r.note || "") }; });
+      if (!state.dTicks[d.id]) state.dTicks[d.id] = ticks;
+      const bad = DRAFT_CHECKS.filter(([k]) => !ticks[k].on);
+      if (!bad.length && !dChecked()[d.id]) setDChecked(d.id, true);
+      return { sig: dSig(d), local: !d.messageId, bad: bad.length, notes: bad.map(([k, l]) => ticks[k].note || l) };
+    };
+    const lane = async () => { while (i < todo.length) { const d = todo[i++]; R.now = d.id; renderTodaySoon(); try { state.dashChk[d.id] = await one(d); } catch (e) { state.dashChk[d.id] = { sig: dSig(d), err: mcpCopy(e, aiLabel()) || "Stopped." }; } R.done++; renderTodaySoon(); } };
+    try { await Promise.all([lane(), lane()]); } finally { state.dashChkRun = null; renderTodaySoon(); }
+    const bad = todo.filter((d) => (state.dashChk[d.id] || {}).bad).length;
+    toast("Checked " + todo.length + " draft" + (todo.length === 1 ? "" : "s") + (bad ? ": " + bad + " with something to look at." : ": all look good."), bad ? "" : "ok", 6000);
+  }
   function maybeAutoTriage() {
     if (!DASH || !featOn("autotriage") || state.mode !== "normal" || state.query !== "in:inbox" || $("triageBtn").disabled) return;
     const fresh = state.threads.some((t) => { const r = state.triage[t.id]; return !r || (r.c && (t.messageCount || 1) > r.c); });
@@ -4545,8 +4672,19 @@ body.dash.dash-home .deskhead { display: none; }
       if (state.selectedId || state.thread || state.mode !== "normal") return;
       if (ev.target.closest("a.lgm")) return; // Open in Gmail: let the link do it
       const bk = ev.target.closest("[data-bulk]"); if (bk) { ev.stopPropagation(); bulkClick(bk); return; }
-      const nx = ev.target.closest("[data-nx]"); if (nx) { ev.stopPropagation(); const row = nx.closest("[data-lane]"); if (nx.dataset.nx === "go") { if (row) state.dashLane = { key: row.dataset.lane, ids: dashIds(row.dataset.lane) }; runNext(nx.dataset.id, nx); } else dismissNext(nx.dataset.id); return; }
-      const nu = ev.target.closest("[data-dnudge]"); if (nu) { ev.stopPropagation(); const id = nu.dataset.dnudge; openFromLane(id, "waiting").then(() => { if (state.selectedId === id && state.thread) draftReply(INTENTS.nudge); }); return; }
+      const tk = ev.target.closest("[data-dtick]"); if (tk) { ev.stopPropagation(); if (tk.checked) state.dashUntick.delete(tk.dataset.dtick); else state.dashUntick.add(tk.dataset.dtick); renderDash(); return; }
+      if (ev.target.closest(".lchk")) { ev.stopPropagation(); return; }
+      const nx = ev.target.closest("[data-nx]"); if (nx) {
+        ev.stopPropagation(); const row = nx.closest("[data-lane]"); const n = (state.triage[nx.dataset.id] || {}).next;
+        if (nx.dataset.nx !== "go") { dismissNext(nx.dataset.id); return; }
+        if (n && n.do === "reply") { dashDraft(nx.dataset.id, n.intent, n.hint); return; } // a reply step drafts straight into Gmail
+        if (row) state.dashLane = { key: row.dataset.lane, ids: dashIds(row.dataset.lane) }; runNext(nx.dataset.id, nx); return;
+      }
+      const nu = ev.target.closest("[data-dnudge]"); if (nu) { ev.stopPropagation(); dashDraft(nu.dataset.dnudge, "nudge", ""); return; }
+      const dn = ev.target.closest("[data-ddone]"); if (dn) { ev.stopPropagation(); rowAction(dn.dataset.ddone, "archive", dn); return; }
+      const dp = ev.target.closest("[data-dprop]"); if (dp) { ev.stopPropagation(); applyDashProp(dp.dataset.dprop); return; }
+      const dx = ev.target.closest("[data-dpropx]"); if (dx) { ev.stopPropagation(); const pr = dashProp(dx.dataset.dpropx); if (pr) { recordRejects([pr]); dropProposals([pr.threadId]); renderDash(); toast("Dismissed. Nothing was changed.", "", 3000); } return; }
+      if (ev.target.closest("[data-dcheckall]")) { checkAllDrafts(); return; }
       if (ev.target.closest("[data-dsort]")) { triage(); return; }
       if (ev.target.closest("[data-dreview]")) { openReview(); return; }
       if (ev.target.closest("[data-dsclose]")) { state.dashSearch = null; $("q").value = ""; renderDash(); return; }
@@ -5493,23 +5631,30 @@ body.dash.dash-home .deskhead { display: none; }
       dNote("Revised. Formatting was reset; Undo puts the old version back. Nothing is saved until you press Save.");
     } catch (e) { dNote(mcpCopy(e, aiLabel()) || "", "err"); } finally { ed.removeAttribute("aria-busy"); }
   }
+  // The checklist prompt, shared by Check it for me (Drafts tab) and Check all (dashboard). x: { to, cc, bcc, subject,
+  // body, ctx (what your systems say, or ""), theirs (the message it answers, or null) }. Resolves the parsed answer.
+  async function draftCheckAsk(x) {
+    const text = await ask(MARK + " You review an email draft before " + OWNER + " sends it. Reply with JSON only.",
+        "Go through this checklist for the draft below. Mark an item ok: false only for a concrete problem " + OWNER + " would want to fix before sending: a question left unanswered, a wrong name, date or number, a promise they likely didn't mean, a missing or wrong recipient, a tone that would land badly with this person, a typo or a missing attachment or link. Something you can't verify from what's here is not a failure: keep ok true and, if it matters, say so in the note. Don't fail an item over wording or tone " + OWNER + " plainly chose. Before failing an item, ask whether " + OWNER + " would change the draft because of it; if not, it passes. The signature is kept as it is and isn't shown; don't judge it. note: at most 15 words; when it fails, say what to fix.\n"
+        + DRAFT_CHECKS.map(([k, l]) => "- " + k + ": " + l).join("\n")
+        + "\nReply with {" + DRAFT_CHECKS.map(([k]) => "\"" + k + "\": {\"ok\": boolean, \"note\": string}").join(", ") + "}.\n\n"
+        + (CONFIG.rules ? OWNER + "'s writing rules: " + CONFIG.rules + "\n\n" : "")
+        + "TO: " + x.to + (x.cc ? "\nCC: " + x.cc : "") + (x.bcc ? "\nBCC: " + x.bcc : "") + "\nSUBJECT: " + x.subject
+        + "\n\nDRAFT:\n" + x.body
+        + (x.ctx ? "\n\nWHAT " + OWNER.toUpperCase() + "'S OTHER SYSTEMS SAY ABOUT THIS PERSON (flag a draft that contradicts it or forgets a commitment in it):\n" + x.ctx : "")
+        + (x.theirs ? "\n\nTHE MESSAGE IT ANSWERS (from " + x.theirs.sender + "):\n" + splitQuoted(String(x.theirs.plaintextBody || "")).main.slice(0, 8000) : "\n\n(It's a new email, not a reply.)"),
+        { max_tokens: 2000 });
+    const o = parseJsonObject(text); if (!o) throw { code: "tool_error", message: "the check didn't come back in the expected shape" };
+    return o;
+  }
   // The AI goes through the same checklist and ticks what passes, with a short note on anything that doesn't.
   async function checkDraft(auto) {
     const c = state.dCur; if (!c) return; const id = c.d.id; const b = $("dAutoCheck"); b.disabled = true; b.textContent = "Checking…";
     const ppl = (k) => state.rcpt[k].map((r) => (r.name ? r.name + " <" + r.email + ">" : r.email)).join(", ");
     try {
-      const text = await ask(MARK + " You review an email draft before " + OWNER + " sends it. Reply with JSON only.",
-        "Go through this checklist for the draft below. Mark an item ok: false only for a concrete problem " + OWNER + " would want to fix before sending: a question left unanswered, a wrong name, date or number, a promise they likely didn't mean, a missing or wrong recipient, a tone that would land badly with this person, a typo or a missing attachment or link. Something you can't verify from what's here is not a failure: keep ok true and, if it matters, say so in the note. Don't fail an item over wording or tone " + OWNER + " plainly chose. Before failing an item, ask whether " + OWNER + " would change the draft because of it; if not, it passes. The signature is kept as it is and isn't shown; don't judge it. note: at most 15 words; when it fails, say what to fix.\n"
-        + DRAFT_CHECKS.map(([k, l]) => "- " + k + ": " + l).join("\n")
-        + "\nReply with {" + DRAFT_CHECKS.map(([k]) => "\"" + k + "\": {\"ok\": boolean, \"note\": string}").join(", ") + "}.\n\n"
-        + (CONFIG.rules ? OWNER + "'s writing rules: " + CONFIG.rules + "\n\n" : "")
-        + "TO: " + ppl("dto") + (state.rcpt.dcc.length ? "\nCC: " + ppl("dcc") : "") + (state.rcpt.dbcc.length ? "\nBCC: " + ppl("dbcc") : "") + "\nSUBJECT: " + $("dSubj").value
-        + "\n\nDRAFT:\n" + htmlToText($("dEditor").innerHTML)
-        + (state.ctx[ctxKey()] && state.ctx[ctxKey()].text && !/^Nothing relevant/i.test(state.ctx[ctxKey()].text) ? "\n\nWHAT " + OWNER.toUpperCase() + "'S OTHER SYSTEMS SAY ABOUT THIS PERSON (flag a draft that contradicts it or forgets a commitment in it):\n" + state.ctx[ctxKey()].text : "")
-        + (c.theirs ? "\n\nTHE MESSAGE IT ANSWERS (from " + c.theirs.sender + "):\n" + splitQuoted(String(c.theirs.plaintextBody || "")).main.slice(0, 8000) : "\n\n(It's a new email, not a reply.)"),
-        { max_tokens: 2000 });
+      const cx = state.ctx[ctxKey()];
+      const o = await draftCheckAsk({ to: ppl("dto"), cc: ppl("dcc"), bcc: ppl("dbcc"), subject: $("dSubj").value, body: htmlToText($("dEditor").innerHTML), ctx: cx && cx.text && !/^Nothing relevant/i.test(cx.text) ? cx.text : "", theirs: c.theirs });
       if (!state.dCur || state.dCur.d.id !== id) return;
-      const o = parseJsonObject(text); if (!o) throw { code: "tool_error", message: "the check didn't come back in the expected shape" };
       const t = state.dTicks[id] || (state.dTicks[id] = {});
       DRAFT_CHECKS.forEach(([k]) => { const r = o[k] || {}; if (auto && t[k] && t[k].on) return; t[k] = { on: r.ok === true, note: String(r.note || "") }; });
       $("dChecks").innerHTML = dChecksHtml(id); wireDChecks(c.d);
