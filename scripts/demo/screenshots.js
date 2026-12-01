@@ -12,6 +12,7 @@ const OUT = path.resolve(process.argv[2] || 'demo-out/screens'); fs.mkdirSync(OU
 const only = (process.argv[3] || '').split(',').filter(Boolean);
 const page = require('./build-page.js')('chatterbuilt-shots');
 const pageAccounts = require('./build-page.js')('chatterbuilt-shots-accounts', { accounts: true });
+const pageDash = require('./build-page.js')('chatterbuilt-shots-dash', { dashboard: true });
 
 const DESK = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -86,6 +87,10 @@ const scenes = [
   ['settings', DESK, async (pg) => { await pg.click('#setBtn'); await pg.waitForTimeout(250); }],
   ['palette', DESK, async (pg) => { await pg.keyboard.press('Control+k'); await pg.waitForTimeout(300); }],
   ['readonly', DESK, async (pg) => { await settings(pg, 'roToggle'); await pg.keyboard.press('Escape'); await clearToasts(pg); await open(pg, 't1'); await pg.click('#archiveBtn'); await pg.waitForTimeout(500); }],
+  ['dashboard', DESK, async (pg) => { await pg.waitForTimeout(2600); }, { dashboard: true }],
+  ['dashboard-thread', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.click('.lrow[data-lane="reply"][data-lopen="t1"]'); await pg.waitForTimeout(3200); }, { dashboard: true }],
+  ['dashboard-search', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.fill('#q', 'from:dana'); await pg.press('#q', 'Enter'); await pg.waitForTimeout(1600); }, { dashboard: true }],
+  ['phone-dashboard', PHONE, async (pg) => { await pg.waitForTimeout(2600); }, { dashboard: true }],
   ['phone-inbox', PHONE, async (pg) => { await pg.waitForTimeout(400); }],
   ['phone-today', PHONE, async (pg) => { await pg.tap('#tabbar [data-tab="today"]'); await pg.waitForTimeout(800); }],
   ['phone-thread', PHONE, async (pg) => { await pg.tap('.thread[data-id="t1"]'); await pg.waitForTimeout(3000); await clearToasts(pg); }],
@@ -104,7 +109,7 @@ const scenes = [
     const ctx = await b.newContext(device); await pdfRoute(ctx); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', (e) => errs.push(e.message));
     try {
-      await pg.addInitScript(fake); await pg.goto('file://' + (sopts && sopts.accounts ? pageAccounts : page)); await pg.waitForTimeout(1600); await clearToasts(pg);
+      await pg.addInitScript(fake); await pg.goto('file://' + (sopts && sopts.accounts ? pageAccounts : sopts && sopts.dashboard ? pageDash : page)); await pg.waitForTimeout(1600); await clearToasts(pg);
       const r = await steps(pg);
       if (r !== 'keep-toasts') await clearToasts(pg);
       if (device === DESK) await pg.mouse.move(1439, 899);

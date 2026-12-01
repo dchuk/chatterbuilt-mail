@@ -58,6 +58,7 @@ On a first install ask only for who they are and their voice (or offer to learn 
 - **Models:** leave `models` empty and `defaultModel: "claude"`. The model comes from where the page runs: in Claude, the page asks Claude with no model name and no tier, and Claude's interface decides. Never pick a model for the user (no Opus, Fable or Mythos by name). Add OpenRouter models only when the user asks for one by name; use OpenRouter's `list-models` for the exact slug. Never invent a slug.
 - **Tasks:** where they go (step 3).
 - **Contacts:** where they go (step 3, default: the address book that comes with their mail account), and whether to offer enrichment (step 3).
+- **Layout:** `layout: "list"` (the default: an inbox list beside the thread) or `layout: "dashboard"` (lanes of work as the home screen, for people who read and write in Gmail and use this to triage and catch up; see `docs/dashboard.md`). Ask only if they say how they use Gmail; otherwise leave the default and mention the dashboard in one line.
 - **Calendar:** whether to offer open times (`calendar: true`, needs Google Calendar), and their working hours (`workHours`).
 - **Copy targets:** other addresses for one-click "copy to account" (`copyTargets`).
 - **Follow-up window:** days before sent mail counts as waiting (`waitingDays`, default 3).

@@ -6,6 +6,15 @@ Every image and the video here use made-up people and companies: Alex Rivera at 
 
 Each section links to its guide.
 
+## The dashboard · [dashboard.md](dashboard.md)
+
+| | |
+|---|---|
+| ![The dashboard](images/dashboard.webp) | ![A thread opened from a lane](images/dashboard-thread.webp) |
+| Lanes of work instead of an inbox list | A thread from the Reply lane, with Prev, Next and the way back |
+| ![Search on the dashboard](images/dashboard-search.webp) | <img src="images/phone-dashboard.webp" alt="The dashboard on a phone" width="220"> |
+| A search as its own lane | On a phone |
+
 ## Start of day · [today.md](today.md)
 
 | | |

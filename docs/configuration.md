@@ -32,6 +32,12 @@ The model comes from where the page runs. In Claude, the page asks Claude withou
 | `models` | Extra models through the OpenRouter connector: `[{ value: "provider/model-slug", label: "Name" }]`. The setup skill looks up real slugs with OpenRouter's `list-models`; don't guess them. The **Model** picker in Settings appears only when this list isn't empty. |
 | `triageAI` | `null` by default. Claude settings for Triage only, when you want a particular model or effort: `{ model: "claude-sonnet-5-5", effort: "high" }`. `effort` is `low`, `medium` or `high`; `modelTier` (`quick`, `default`, `complex`) also works. If the named model isn't available to you, Claude answers on the default tier instead. |
 
+## Layout
+
+| Key | Default | What it does |
+|---|---|---|
+| `layout` | `"list"` | `"list"` is the mail-client layout: thread list, thread, context panel. `"dashboard"` makes lanes of work the home screen (Reply, Drafts ready, Later or Do or hand off, Waiting on others, Worth reading, Clear out), sorts new inbox mail on open, and opens threads one at a time from a lane. See [dashboard.md](dashboard.md). |
+
 ## Triage size
 
 | Key | Default | What it does |
@@ -82,7 +88,7 @@ The model comes from where the page runs. In Claude, the page asks Claude withou
 | Key | What it is |
 |---|---|
 | `mailRules` | Rules built into your copy. A plain-English rule: `{ text: "Receipts and invoices", op: "move", labelName: "Finance" }`. A sender rule: `{ text: "Email from Stripe", from: "stripe.com", op: "archive" }`. `op` is `move`, `archive`, `star` or `read`. Rules you add in the app are saved in your browser and override these until the improve skill writes them back here. |
-| `features` | Default on/off per feature, for example `{ sweep: false, calendar: true }`. Keys: `triage`, `waiting`, `tone`, `review`, `predraft`, `rules`, `sweep`, `ask`, `calendar`, `contacts`, `voice`, `learn`, `tasks`, `move`, `unsub`, `precheck`, `context`, `more`, `today`, `route`, `snooze`, `drafts`, `snippets`, `attach`, `html`, `keys`. |
+| `features` | Default on/off per feature, for example `{ sweep: false, calendar: true }`. Keys: `triage`, `waiting`, `tone`, `review`, `predraft`, `rules`, `sweep`, `ask`, `calendar`, `contacts`, `voice`, `learn`, `tasks`, `move`, `unsub`, `precheck`, `context`, `more`, `today`, `autotriage` (dashboard only), `route`, `snooze`, `drafts`, `snippets`, `attach`, `html`, `keys`. |
 | `readOnly` | `true` starts in read-only mode. You can still switch it off in the app. |
 
 ## Other

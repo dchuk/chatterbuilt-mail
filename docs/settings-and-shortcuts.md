@@ -80,7 +80,8 @@ It lists every action that's switched on: the views (Inbox, Unread, Waiting on r
 | Arrow keys on a pane grip | Resize that pane. Shift moves 64 px instead of 16; Home and End go to the limits |
 | `⌘K` / `Ctrl K` | Command palette |
 | `?` | Shortcuts and skills |
-| `Esc` | Close a menu or dialog |
+| `Esc` | Close a menu or dialog. On the [dashboard](dashboard.md), with nothing to close, back to the dashboard |
+| `g` | Back to the dashboard (dashboard layout) |
 
 Shortcuts don't fire while you're typing in a box. Turn them off in Skills (**Keyboard shortcuts**) if they get in your way; that also turns off the palette's ⌘K.
 

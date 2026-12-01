@@ -6,6 +6,7 @@ This page is the reference. Each area also has a guide with screenshots:
 
 | Guide | Covers |
 |---|---|
+| [The dashboard](dashboard.md) | The other layout: lanes of work (Reply, Drafts ready, Later, Waiting, Worth reading, Clear out) instead of an inbox list |
 | [Today](today.md) | The start-of-day view: drafts waiting, what needs you, the next meeting |
 | [Reading and triage](reading-and-triage.md) | The list, Triage, Summarize, Ask, Formatted view |
 | [The context panel](context-panel.md) | The brief from your systems on every thread |
@@ -263,6 +264,8 @@ Guide: [settings-and-shortcuts.md](settings-and-shortcuts.md).
 **Phones.** One pane at a time, with a tab bar at the bottom of the list: **Today, Inbox, Waiting, Tools**. In a thread, the actions sit in a bar at the bottom, in thumb reach: **Archive, Snooze, Route, Reply, More**. Reply jumps to the reply box, and the bar hides while you type. Menus and dialogs open as bottom sheets with a Close button, and notices show at the top so they never cover Send.
 
 ## Layout
+
+Two layouts, set by `layout` in CONFIG: the mail-client layout described on this page (the default), and the [dashboard](dashboard.md), where lanes of work replace the thread list and threads open one at a time from a lane.
 
 Phone guide: [phone.md](phone.md).
 

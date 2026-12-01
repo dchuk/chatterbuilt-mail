@@ -65,6 +65,7 @@
       { name: "Meetup basics", text: "Hi {{firstName}}, our meetup is the first Thursday of each month at 6pm. Details and RSVP are on our Meetup page." }
     ],
     labelPrefix: "CB",        // Gmail labels: CB/Snooze/2026-11-05, CB/Remind/2026-11-05, CB/Drafted
+    layout: "list",           // or "dashboard": lanes of work as the home screen instead of an inbox list (docs/dashboard.md)
 
     repoUrl: "https://github.com/mrhinkle/chatterbuilt-mail",
     supportUrl: "https://github.com/mrhinkle/chatterbuilt-mail/issues"

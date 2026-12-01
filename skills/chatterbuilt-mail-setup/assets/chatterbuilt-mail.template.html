@@ -619,6 +619,61 @@ body.drafts-mode #triageBtn { visibility: hidden; }
 .sug .sg.on, .sug .sg:hover { background: var(--hover); }
 .sug .sg .mt { font-size: 13px; font-weight: 600; } .sug .sg .md { font-size: 11.5px; color: var(--muted); }
 
+/* Dashboard layout (CONFIG.layout: "dashboard"): no thread list. The desk shows lanes of work when no thread is open,
+   and a thread opened from a lane gets a bar to step through that lane and get back. Search sits in the header. */
+body.dash .rail, body.dash .listtog, body.dash #railSplit, body.dash #triageBtn, body.dash .back { display: none !important; }
+body.dash .main, body.dash .main.has-side { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1180px) { body.dash .main.has-side { grid-template-columns: minmax(0, 1fr) var(--side-w, minmax(260px, 320px)); } body.dash .main.has-side.side-min { grid-template-columns: minmax(0, 1fr) 38px; } }
+body.dash header.bar .search { flex: 1 1 320px; max-width: 560px; min-width: 0; }
+body.dash header.bar #refreshBtn { flex: none; }
+body.dash.dash-home .deskhead { display: none; }
+.lanebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.lanebar .lpos { font-weight: 600; color: var(--fg); margin-right: auto; }
+.dashw { padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+.dhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.dhead h2 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.dhead .note { flex: 1 1 auto; }
+.dstrip { display: flex; flex-wrap: wrap; gap: 6px; }
+.dstrip a { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; background: var(--field); }
+.dstrip a b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.dstrip a:hover { border-color: var(--accent); color: var(--accent); }
+.dsort { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border: 1px dashed var(--line-2); border-radius: 6px; font-size: 12.5px; color: var(--muted); }
+.dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.dcol { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@container desk (max-width: 820px) { .dgrid { grid-template-columns: minmax(0, 1fr); } }
+.lane { border: 1px solid var(--line-2); border-radius: 6px; background: rgba(255, 255, 255, 0.86); display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 12px; }
+.lane.searchlane { border-color: rgba(37, 99, 235, 0.4); }
+.lhead { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.lhead h3 { margin: 0; font-size: 13.5px; font-weight: 650; }
+.lhead .lc { font-size: 12px; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lhead .lx { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.lane.empty0 .lhead { border-bottom: 0; }
+.lane.empty0 { background: transparent; border-style: dashed; }
+.lane.empty0 h3 { color: var(--muted); font-weight: 600; }
+.lrows { display: flex; flex-direction: column; }
+.lrow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; text-align: left; }
+.lrow:last-child { border-bottom: 0; }
+.lrow:hover { background: var(--hover); }
+.lrow:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lrow .lw { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow.unread .lw::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+.lrow .ld { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lrow .ls { grid-column: 1 / -1; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow .lt { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.lrow .lt .why { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
+.lrow .lt .lgm { margin-left: auto; color: var(--muted); display: inline-flex; align-items: center; gap: 3px; text-decoration: none; padding: 2px 6px; border-radius: 5px; }
+.lrow .lt .lgm:hover { color: var(--accent); background: var(--accent-soft); }
+.pill.age { background: var(--warm-soft); color: var(--warm); text-transform: none; letter-spacing: 0; }
+.pill.star { background: rgba(217, 119, 6, 0.12); color: #b45309; text-transform: none; letter-spacing: 0; }
+.lfoot { padding: 6px 12px 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+.lempty { padding: 0 12px 10px; font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 860px) {
+  body.dash .app .desk { display: flex; }
+  body.dash header.bar .search { order: 5; flex-basis: 100%; max-width: none; }
+  body.dash #tabbar [data-tab="inbox"], body.dash #tabbar [data-tab="waiting"] { display: none; }
+  .dashw { padding: 14px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
 @media (max-width: 860px) {
   .app { padding-block: 0; padding-left: 0; padding-right: 0; gap: 0; }
   header.bar { border-radius: 0; border-width: 0 0 1px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -742,6 +797,12 @@ body.drafts-mode #triageBtn { visibility: hidden; }
 
     <section class="desk glass" aria-label="Reading pane" id="desk">
       <div class="deskhead">
+        <div class="lanebar" id="laneBar" role="navigation" aria-label="This lane" hidden>
+          <button class="btn sm" id="laneHome" type="button" title="Back to the dashboard (Esc on the thread, or g)">‹ Dashboard</button>
+          <span class="lpos" id="lanePos"></span>
+          <button class="btn sm ghost" id="lanePrev" type="button" title="Previous in this lane (k)">‹ Prev</button>
+          <button class="btn sm ghost" id="laneNext" type="button" title="Next in this lane (j)">Next ›</button>
+        </div>
         <div class="titlerow">
           <button class="btn sm listtog" id="listTog" type="button" aria-controls="rail" aria-expanded="true" title="Hide the thread list ([)"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg><span class="tl">Hide list</span></button>
           <button class="btn sm back" id="backBtn" type="button">‹ Back</button>
@@ -976,6 +1037,8 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     triageMax: 40,            // most unsorted threads one Triage press sorts (up to 100); pressing again takes the next ones, loading older pages as needed
     triageBatch: 25,          // threads per AI call while triaging; batches run two at a time
     triageAI: null,           // Claude settings for triage only, e.g. { model: "claude-sonnet-5-5", effort: "high" }; null lets Claude's interface decide
+    layout: "list",           // "list": the mail-client layout (thread list, thread, context). "dashboard": lanes of work as the home screen
+                              //   (Reply, Drafts ready, Later, Waiting, Worth reading, Clear out); threads open one at a time from a lane
     repoUrl: "https://github.com/mrhinkle/chatterbuilt-mail",
     supportUrl: "https://github.com/mrhinkle/chatterbuilt-mail/issues"
   };
@@ -985,6 +1048,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   const TRIAGE_BATCH = Math.max(5, Math.min(50, +CONFIG.triageBatch || 25));
   const aiLabel = () => (state.model === "claude" ? "Claude" : "OpenRouter");
   const OWNER = CONFIG.ownerName || "the user";
+  const DASH = CONFIG.layout === "dashboard"; // lanes of work as the home screen; see renderDash
   // Gmail through Composio, with one or more accounts (see CONFIG.gmail). acctIdx is the account on screen; -1 is
   // All inboxes, which merges the accounts you've left on, newest first, and sends each action to the thread's own account.
   const GX = CONFIG.gmail && CONFIG.gmail.via === "composio" && Array.isArray(CONFIG.gmail.accounts) && CONFIG.gmail.accounts.some((a) => a && a.id) ? Object.assign({}, CONFIG.gmail, { accounts: CONFIG.gmail.accounts.filter((a) => a && a.id) }) : null;
@@ -1064,6 +1128,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     { key: "precheck", name: "Pre-send check", desc: "When you press Send, AI rereads your reply against the thread and flags unanswered questions, wrong names, dates or numbers, risky commitments, missing attachments, reply-all risks and tone, with a fixed version you can take or ignore.", how: "Automatic on Send. Send anyway skips it." },
     { key: "context", name: "Context from your systems", desc: "When you open a thread, checks your connected systems (meetings, calendar, tasks, pipeline, contacts, newsletters, memory) for that person and topic, and shows what matters: open commitments, the last meeting, pipeline status. Drafts and the pre-send check use it too.", how: "Automatic when you open a thread. Turn off Context, under Draft with, to leave it out of a draft.", needs: () => (CONFIG.context || []).length > 0, need: "Ask Claude to run chatterbuilt-mail-setup and name the systems to check." },
     { key: "more", name: "More context", desc: "Looks the person and their company up on the public web through a search connector you choose, then writes a short, cited briefing. Runs only when you press it, and its results stay separate from what your own systems say. Turn on Web context under Draft with to use it in a reply.", how: "More context in the context panel.", needs: () => (CONFIG.lookup || []).length > 0, need: "Ask Claude to run chatterbuilt-mail-setup and connect a web search tool (Exa, Perplexity, Tavily, Firecrawl or similar)." },
+    { key: "autotriage", name: "Sort new mail on open", desc: "The dashboard sorts new and changed inbox threads as soon as it loads, so each lane is current without pressing anything. It only sends threads it hasn't sorted yet, up to your triage size.", how: "Automatic on the dashboard. Sort next on the dashboard takes older mail.", needs: () => DASH && featOn("triage"), need: "Only in the dashboard layout. Ask Claude to set layout to \"dashboard\" in your copy." },
     { key: "today", name: "Today", desc: "When no thread is open: drafts waiting in Gmail, what needs you, suggestions in Review, who owes you a reply, and your next meeting.", how: "Close a thread, or tap Today on a phone." },
     { key: "route", name: "Route", desc: "Suggests where a thread should go across your systems (a task, a Slack handoff, a contact, a snooze, a reminder) with the text already written. You edit and approve; nothing runs on its own.", how: "Route above the thread, or press o." },
     { key: "snooze", name: "Snooze and remind-me", desc: "Snooze a thread until a date, or get it back if nobody replies. Both are Gmail labels, so the morning run and Gmail itself see them.", how: "Snooze above the thread (b), or tick Remind me under the reply box." },
@@ -1774,6 +1839,8 @@ body.drafts-mode #triageBtn { visibility: hidden; }
         } catch (e) { state.preview[id] = ""; if (e && (e.code === "needs_reauth" || e.code === "rate_limited")) { i = todo.length; } }
         const el = list.querySelector('[data-prev="' + id + '"]');
         if (el) { el.textContent = state.preview[id] || "(no text)"; el.classList.remove("pending"); }
+        // The dashboard sorts and labels rows by date and read state, which some summaries only get from this read.
+        if (DASH && !state.selectedId && !state.thread) renderTodaySoon();
       }
     }
     await Promise.all([worker(), worker(), worker()]);
@@ -1853,6 +1920,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
       setStatus("connected", "live");
       listCache[key] = { threads: state.threads, nextToken: state.nextToken, hasMore: state.hasMore, estimate: state.estimate }; snapSave(key);
       if (!append && !soft) { maybeAutoRules(); loadDraftsMap(); } else if (soft) loadDraftsMap();
+      if (!append) maybeAutoTriage();
     } catch (e) {
       if (token !== state.loadToken) return;
       if (soft && !append) { toast("Couldn't refresh: " + esc(mcpCopy(e, GMAIL)) + " The list shows what was there.", "err", 6000); setStatus(e && e.code ? e.code : "error", "err"); return; }
@@ -2081,8 +2149,9 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   }
   async function openThread(id) {
     if (id !== state.selectedId) resetRcpts();
+    if (DASH && state.dashLane && !state.dashLane.ids.includes(id)) state.dashLane = null;
     state.selectedId = id; renderList();
-    app.dataset.view = "thread";
+    app.dataset.view = "thread"; if (DASH) updateLaneBar();
     $("subject").textContent = "Loading…"; $("acts").hidden = true; document.body.classList.remove("thread-open"); compose.hidden = true; showBanner(""); showSide(true);
     $("sideBody").innerHTML = '<div class="sec"><div class="note"><span class="spin"></span>Opening the thread…</div></div>'; if ($("ctxBox")) $("ctxBox").innerHTML = "";
     reading.innerHTML = '<div class="empty"><span class="spin"></span>Fetching the thread…</div>';
@@ -2119,7 +2188,8 @@ body.drafts-mode #triageBtn { visibility: hidden; }
       box.innerHTML = '<div class="lbl">Summary</div>' + esc(text);
     } catch (e) { box.innerHTML = '<div class="lbl">Summary</div>' + esc(mcpCopy(e, aiLabel()) || "Stopped."); }
   }
-  async function triage() {
+  async function triage(how) {
+    const auto = !!(how && how.auto === true); // the dashboard sorting new mail on its own: no paging back, a quieter note
     if (!state.threads.length) return;
     const btn = $("triageBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "Triaging…";
     // Each press sorts the next TRIAGE_MAX threads nobody has sorted yet. A thread with new messages since it was
@@ -2127,14 +2197,14 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     state.threads.forEach((t) => { const r = state.triage[t.id]; if (r && r.c && (t.messageCount || 1) > r.c) delete state.triage[t.id]; });
     const unsorted = () => state.threads.filter((t) => !state.triage[t.id]);
     const key0 = viewKey();
-    for (let i = 0; i < 6 && unsorted().length < TRIAGE_MAX && state.hasMore && state.mode !== "waiting" && state.mode !== "drafts"; i++) {
+    for (let i = 0; i < 6 && !auto && unsorted().length < TRIAGE_MAX && state.hasMore && state.mode !== "waiting" && state.mode !== "drafts"; i++) {
       const before = state.threads.length; btn.textContent = "Loading " + before + "…";
       try { await loadThreads(true); } catch { break; }
       if (viewKey() !== key0) { btn.disabled = false; btn.textContent = "Triage"; return; }
       if (state.threads.length === before) break;
     }
     const pick = unsorted().slice(0, TRIAGE_MAX);
-    if (!pick.length) { btn.disabled = false; btn.textContent = "Triage"; toast("Everything in this view is sorted. Clear the FYI group or load older mail, then press Triage again.", "", 6000); return; }
+    if (!pick.length) { btn.disabled = false; btn.textContent = "Triage"; if (auto) return; toast("Everything in this view is sorted. Clear the FYI group or load older mail, then press Triage again.", "", 6000); return; }
     btn.textContent = "Triaging…";
     const counts = {}; pick.forEach((t) => { counts[t.id] = t.messageCount || 1; });
     const rows = pick.map((t) => { const m = (t.messages && t.messages[0]) || {}; return { id: t.id, from: m.sender || "", subject: m.subject || "", preview: (state.preview[t.id] || decodeEnt(m.snippet) || "").slice(0, 120), msgs: t.messageCount || 1 }; });
@@ -2194,13 +2264,14 @@ body.drafts-mode #triageBtn { visibility: hidden; }
       renderList();
       const sorted = pick.filter((t) => state.triage[t.id]).length; const nn = pick.filter((t) => (state.triage[t.id] || {}).next).length;
       const total = state.threads.filter((t) => state.triage[t.id]).length; const more = unsorted().length > 0 || state.hasMore;
-      toast("Sorted " + sorted + " thread" + (sorted === 1 ? "" : "s") + (total > sorted ? " (" + total + " sorted in this view)" : "") + "."
+      if (auto) toast("Sorted " + sorted + " new thread" + (sorted === 1 ? "" : "s") + " into the lanes." + (bad ? " Some didn't come back; Sort next tries again." : ""), bad ? "err" : "ok", 4000);
+      else toast("Sorted " + sorted + " thread" + (sorted === 1 ? "" : "s") + (total > sorted ? " (" + total + " sorted in this view)" : "") + "."
         + (more ? " Press Triage again for the next " + TRIAGE_MAX + "." : "")
         + (nn ? " Each row shows a next step; press it to do it, or × to dismiss it. Nothing has changed yet." : "")
         + (bad ? " " + bad + " of " + chunks.length + " batches didn't come back; press Triage to try again." : "")
         + (nprops ? " " + nprops + " tidy-up" + (nprops === 1 ? "" : "s") + ' also wait in Review. <button type="button" class="btn sm primary" data-review="1">Review</button>' : ""), "", 9000);
     } catch (e) { toast(esc(mcpCopy(e, aiLabel()) || "Triage stopped."), "err"); }
-    finally { btn.disabled = false; btn.textContent = "Triage"; }
+    finally { btn.disabled = false; btn.textContent = "Triage"; if (DASH) renderTodaySoon(); }
   }
   // Press a row's suggested step. Replies, Route, contacts and unsubscribe open their usual screens first.
   async function runNext(id, el) {
@@ -2240,12 +2311,14 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   // Clear: archive each FYI thread, or file it where Triage suggested. Read: mark a section read. One Undo covers it all.
   async function bulkGroup(pri, kind) {
     if (state.readOnly) { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
-    const ts = state.threads.filter((t) => (state.triage[t.id] || {}).priority === pri && (kind !== "read" || isUnreadT(t)));
+    // pri "dash": the dashboard's Clear out lane (less its unsubscribes, which each need a click) or Worth reading lane.
+    const ts = pri === "dash" ? (kind === "clear" ? dashLanes().clear.filter((t) => { const n = (state.triage[t.id] || {}).next; return !(n && n.do === "unsub"); }) : dashLanes().read.filter(isUnreadT))
+      : state.threads.filter((t) => (state.triage[t.id] || {}).priority === pri && (kind !== "read" || isUnreadT(t)));
     if (!ts.length) return;
     const ops = []; let err = null, filed = 0;
     for (const t of ts) {
       const n = (state.triage[t.id] || {}).next; const mv = kind === "clear" && n && n.do === "move" && n.labelId;
-      const add = mv ? [n.labelId] : []; const remove = kind === "clear" ? ["INBOX"] : ["UNREAD"];
+      const add = mv ? [n.labelId] : []; const remove = kind === "clear" ? (n && n.do === "read" ? ["INBOX", "UNREAD"] : ["INBOX"]) : ["UNREAD"];
       toast('<span class="spin"></span>' + (kind === "clear" ? "Clearing " : "Marking read ") + (ops.length + 1) + " of " + ts.length + "…", "", 30000);
       try {
         const who = senderOf(t.id);
@@ -2479,7 +2552,8 @@ body.drafts-mode #triageBtn { visibility: hidden; }
       const after = await afterSend(state.selectedId);
       const sentMsg = "Sent" + (after.length ? "; " + after.join(", ") : "") + "."; note(sentMsg, "ok"); toast(esc(sentMsg), after.some((x) => /^couldn't|didn't/.test(x)) ? "err" : "ok", after.length ? 9000 : 4000); $("body").value = ""; resetRcpts();
       try { await invalGmail(); } catch {}
-      openThread(state.selectedId); loadThreads(false); // your own reply updates the list now, like archive and move
+      if (DASH) { loadThreads(false); clearDesk("Sent"); } // on to the next in the lane, or back to the dashboard
+      else { openThread(state.selectedId); loadThreads(false); } // your own reply updates the list now, like archive and move
     } catch (e) {
       const amb = e && (e.code === "server_unavailable" || e.code === "upstream_error");
       note(mcpCopy(e, GMAIL) + (amb ? " Check your Sent folder before sending again." : ""), "err");
@@ -2511,7 +2585,14 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   function growBody() { const ta = $("body"); if (!ta || (window.CSS && CSS.supports && CSS.supports("field-sizing", "content"))) return; ta.style.height = "auto"; ta.style.height = Math.max(130, ta.scrollHeight + 2) + "px"; }
   (function () { const ta = $("body"), d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value"); if (!ta || !d) return; Object.defineProperty(ta, "value", { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); growBody(); } }); ta.addEventListener("input", growBody); })();
   const openCompose = () => { if (compose.classList.contains("folded")) setCompose(true, false); };
-  function clearDesk(word) { state.selectedId = null; state.thread = null; app.dataset.view = "list"; $("acts").hidden = true; document.body.classList.remove("thread-open"); compose.hidden = true; showSide(false); renderToday(word); }
+  function clearDesk(word) {
+    const was = state.selectedId;
+    state.selectedId = null; state.thread = null; app.dataset.view = "list"; $("acts").hidden = true; document.body.classList.remove("thread-open"); compose.hidden = true; showSide(false);
+    // On the dashboard, done with a thread opened from a lane means on to the next one in that lane.
+    if (DASH && was && dashAdvance(was)) return;
+    if (DASH) state.dashLane = null;
+    renderToday(word);
+  }
 
   // ---------- drag and drop ----------
   let dragPayload = null;
@@ -2759,13 +2840,12 @@ body.drafts-mode #triageBtn { visibility: hidden; }
 
 
   // ---------- waiting on reply ----------
-  async function loadWaiting(token) {
-    state.threads = []; state.nextToken = null; state.hasMore = false; $("moreBtn").hidden = true; $("countText").textContent = "checking";
-    list.innerHTML = '<div class="empty"><span class="spin"></span><span class="progress" id="waitProg">Finding sent mail…</span></div>';
-    try {
+  // Sent threads where you had the last word and nobody has answered for waitDays or more, oldest first. The Waiting
+  // tab and the dashboard's Waiting lane both use it; alive() says whether the caller still wants the answer.
+  async function findWaiting(alive, onProg) {
       const days = Math.max(30, state.waitDays * 4);
       const p = await call(GMAIL, "search_threads", { query: "in:sent newer_than:" + days + "d", pageSize: 50, view: "THREAD_VIEW_SUMMARY" }, { cache: { staleTime: 60000, gcTime: 300000 } });
-      if (token !== state.loadToken) return;
+      if (!alive()) return null;
       const cand = (p && p.threads) || []; const out = []; let i = 0, done = 0;
       const consider = (t, last, count) => {
         if (!last || !isOwn(last) || !counterpart(last).length) return;
@@ -2773,7 +2853,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
         if (age >= state.waitDays) { state.age[t.id] = age; out.push({ id: t.id, acct: t.acct, messageCount: count || t.messageCount || 1, messages: [last], waiting: true, viewUrl: t.viewUrl }); }
       };
       async function worker() {
-        while (i < cand.length && token === state.loadToken) {
+        while (i < cand.length && alive()) {
           const t = cand[i++]; const s = (t.messages && t.messages[0]) || null;
           if (s && s.sender && !isMe(s.sender)) { /* someone else had the last word */ }
           else if (s && s.date && Array.isArray(s.labelIds) && !t.approx) consider(t, s, t.messageCount);
@@ -2781,12 +2861,21 @@ body.drafts-mode #triageBtn { visibility: hidden; }
             try { const full = await fetchThread(t.id); const ms = (full && full.messages) || []; state.preview[t.id] = makePreview(full); consider(t, ms[ms.length - 1], ms.length); }
             catch (e) { if (e && (e.code === "needs_reauth" || e.code === "rate_limited" || e.code === "not_granted")) { i = cand.length; throw e; } }
           }
-          done++; const pe = $("waitProg"); if (pe) pe.textContent = "Checking sent threads… " + done + " of " + cand.length;
+          done++; if (onProg) onProg(done, cand.length);
         }
       }
       await Promise.all([worker(), worker(), worker(), worker()]);
-      if (token !== state.loadToken) return;
+      if (!alive()) return null;
       out.sort((a, b) => (state.age[b.id] || 0) - (state.age[a.id] || 0));
+      return { threads: out, checked: cand.length };
+  }
+  async function loadWaiting(token) {
+    state.threads = []; state.nextToken = null; state.hasMore = false; $("moreBtn").hidden = true; $("countText").textContent = "checking";
+    list.innerHTML = '<div class="empty"><span class="spin"></span><span class="progress" id="waitProg">Finding sent mail…</span></div>';
+    try {
+      const r = await findWaiting(() => token === state.loadToken, (done, n) => { const pe = $("waitProg"); if (pe) pe.textContent = "Checking sent threads… " + done + " of " + n; });
+      if (!r) return;
+      const out = r.threads, cand = { length: r.checked };
       state.threads = out;
       $("countText").textContent = out.length + " waiting · " + cand.length + " sent threads checked";
       renderList(); loadPreviews(); setStatus("connected", "live");
@@ -3515,6 +3604,11 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   let jkTimer = null;
   function moveSel(delta) {
     if (state.mode === "drafts") { dMove(delta); return; }
+    if (DASH) {
+      if (state.selectedId) { if (state.dashLane) laneStep(delta); return; }
+      // From the dashboard, j opens the first thread of the first lane with something in it.
+      const L = dashLanes(); const k = ["reply", "later", "read", "clear"].find((x) => L[x].length); if (k && delta > 0) openFromLane(L[k][0].id, k); return;
+    }
     if (!state.threads.length) return;
     let i = state.threads.findIndex((t) => t.id === state.selectedId);
     i = i === -1 ? (delta > 0 ? 0 : state.threads.length - 1) : Math.max(0, Math.min(state.threads.length - 1, i + delta));
@@ -3524,7 +3618,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   }
   document.addEventListener("keydown", (ev) => {
     if ((ev.metaKey || ev.ctrlKey) && (ev.key === "k" || ev.key === "K")) { if (featOn("keys")) { ev.preventDefault(); if (modalBack.hidden) openPalette(); else closeModal(); } return; }
-    if (ev.key === "Escape") { if (openMenu) { ev.preventDefault(); closeMenus(true); } else if (!modalBack.hidden) { ev.preventDefault(); closeModal(); } return; }
+    if (ev.key === "Escape") { if (openMenu) { ev.preventDefault(); closeMenus(true); } else if (!modalBack.hidden) { ev.preventDefault(); closeModal(); } else if (DASH && (state.selectedId || state.mode === "drafts") && pop.hidden && !(ev.target && ev.target.closest && ev.target.closest("input, textarea, select, [contenteditable]"))) { ev.preventDefault(); dashHome(); } return; }
     if (openMenu) return;
     const typing = ev.target && ev.target.closest && ev.target.closest("input, textarea, select, [contenteditable]");
     if (typing || ev.metaKey || ev.ctrlKey || ev.altKey || !featOn("keys") || !modalBack.hidden || !pop.hidden) return;
@@ -3532,7 +3626,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
       j: () => moveSel(1), k: () => moveSel(-1), x: () => { const f = document.activeElement && document.activeElement.closest && document.activeElement.closest(".thread[data-id]"); const id = (f && f.dataset.id) || state.selectedId; if (id && state.mode !== "drafts" && state.mode !== "waiting") togglePick(id); }, e: () => { if (state.selectedId && state.thread) $("archiveBtn").click(); }, s: () => { if (state.thread) $("starBtn").click(); },
       m: () => { if (state.selectedId && featOn("move")) openPop(state.selectedId, $("moveBtn"), "move"); }, t: () => { if (state.selectedId && featOn("tasks")) createTask(state.selectedId); },
       c: () => { if (state.thread && featOn("contacts")) openContact(); }, o: () => { if (state.thread && featOn("route")) openRoute(); }, b: () => { if (state.selectedId && featOn("snooze")) openSnooze(); }, r: () => { if (!compose.hidden) { openCompose(); $("body").focus(); } }, "/": () => $("q").focus(), z: undoLast, "?": () => openSkills(true),
-      "[": () => { if (!phoneMQ.matches) setRailOff(!state.railOff); }, "]": toggleContext
+      "[": () => { if (!phoneMQ.matches && !DASH) setRailOff(!state.railOff); }, "]": toggleContext, g: () => { if (DASH) dashHome(); }
     }[ev.key];
     if (act) { ev.preventDefault(); act(); }
   });
@@ -4227,19 +4321,24 @@ body.drafts-mode #triageBtn { visibility: hidden; }
 
   // ---------- Today: the desk when no thread is open ----------
   let todayTimer = null, nextMeet = null, nextMeetAt = 0;
+  // Who a Gmail draft is to and its subject, for Today and the dashboard. A bare address on a reply draft takes the
+  // name its thread shows for that person.
+  function draftWhoSubj(d) {
+    const t = d.threadId && state.threads.find((x) => x.id === d.threadId); const tm = (t && t.messages && t.messages[0]) || {}; const m = d._meta || {};
+    const tname = t ? nameOf(tm.sender) : "", temail = t ? emailOf(tm.sender).toLowerCase() : "";
+    const to = (m.to && m.to.length ? m.to : d.toRecipients || []).map((a) => (tname && emailOf(a).toLowerCase() === temail ? tname : nameOf(a))).join(", ") || tname || (d._meta ? "(no recipient)" : "…");
+    return { to: to, subj: m.subject || d.subject || tm.subject || (d._meta ? "(no subject)" : "…") };
+  }
   function renderTodaySoon() { clearTimeout(todayTimer); todayTimer = setTimeout(() => { if (!state.selectedId && !state.thread) renderToday(); }, 120); }
   function renderToday(word) {
     if (state.selectedId || state.thread) return;
     if (state.mode === "drafts") { if (!state.dSel) renderDraftsHome(word); return; }
+    if (DASH) { renderDash(word); return; }
     $("subject").textContent = featOn("today") ? "Today" : "Pick a thread";
     if (!featOn("today")) { reading.innerHTML = '<div class="empty"><h2>' + esc(word || "Nothing open yet") + '</h2><p>Pick a thread on the left.</p></div>'; return; }
     const row = (t, extra) => { const m = (t.messages && t.messages[0]) || {}; return '<button type="button" class="trow" data-open="' + esc(t.id) + '"><span class="w">' + esc(nameOf(m.sender) || "(unknown)") + '</span><span class="s">' + esc(m.subject || "(no subject)") + '</span>' + (extra || "") + '</button>'; };
     const drafts = state.draftsAll || [];
-    const drow = (d) => { const t = d.threadId && state.threads.find((x) => x.id === d.threadId); const tm = (t && t.messages && t.messages[0]) || {}; const m = d._meta || {};
-      // A bare address on a reply draft takes the name its thread shows for that person.
-      const tname = t ? nameOf(tm.sender) : "", temail = t ? emailOf(tm.sender).toLowerCase() : "";
-      const to = (m.to && m.to.length ? m.to : d.toRecipients || []).map((a) => (tname && emailOf(a).toLowerCase() === temail ? tname : nameOf(a))).join(", ") || tname || (d._meta ? "(no recipient)" : "…");
-      return '<button type="button" class="trow wrap" data-tdraft="' + esc(d.id) + '"><span class="w">' + esc(to) + '</span><span class="s">' + esc(m.subject || d.subject || tm.subject || (d._meta ? "(no subject)" : "…")) + '</span></button>'; };
+    const drow = (d) => { const x = draftWhoSubj(d); return '<button type="button" class="trow wrap" data-tdraft="' + esc(d.id) + '"><span class="w">' + esc(x.to) + '</span><span class="s">' + esc(x.subj) + '</span></button>'; };
     const triaged = Object.keys(state.triage).length > 0;
     const needs = state.threads.filter((t) => (state.triage[t.id] || {}).priority === "reply");
     const cards = [];
@@ -4274,6 +4373,193 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     else if (k === "drafts") { clickChip("drafts"); app.dataset.view = "list"; }
     else if (k === "meet" && nextMeet && nextMeet.who) { $("q").value = "from:" + nextMeet.who + " OR to:" + nextMeet.who; $("searchForm").requestSubmit(); app.dataset.view = "list"; }
   });
+
+  // ---------- Dashboard: lanes of work as the home screen (CONFIG.layout: "dashboard") ----------
+  // The inbox list still loads and Triage still sorts it; the dashboard reads that and lays it out by what you'll do
+  // next. A thread opened from a lane remembers the lane, so Prev, Next, j and k step through it, and archiving,
+  // moving, snoozing or sending moves on to the next one. When the lane runs out you're back on the dashboard.
+  const LANE_ROWS = 6;
+  state.dashOpen = {}; state.dashLane = null; state.dashSearch = null; state.dashWait = { at: 0, threads: [], busy: false, err: "" };
+  const tMsg = (t) => (t && t.messages && t.messages[0]) || {};
+  const tDate = (t) => Date.parse(tMsg(t).date) || 0;
+  const tStar = (t) => (tMsg(t).labelIds || []).includes("STARRED");
+  const DO_LATER = ["task", "route", "contact", "snooze", "remind"], DO_CLEAR = ["archive", "move", "unsub", "read"];
+  // Lane 3 is named for what this copy can suggest: with a task app, Route actions or contacts it's "Do or hand off".
+  const laterTitle = () => (nextOpts().some((o) => ["task", "route", "contact"].includes(o)) ? "Do or hand off" : "Later");
+  function gmailUrl(t) { return (t && (t.viewUrl || tMsg(t).viewUrl)) || (GX ? gxView(t.id, ownerOf("t", t.id) || curAcct()) : "https://mail.google.com/mail/u/0/#all/" + encodeURIComponent((t && t.id) || "")); }
+  function dashLanes() {
+    const L = { reply: [], later: [], read: [], clear: [], unsorted: [] };
+    const ts = state.mode === "normal" ? state.threads : [];
+    ts.forEach((t) => {
+      const tri = state.triage[t.id]; const n = tri && tri.next;
+      if (!tri) { L.unsorted.push(t); return; }
+      if (n && DO_LATER.includes(n.do)) { L.later.push(t); return; }
+      if (tri.priority === "reply") { if (!state.draftMap[t.id] && !isMe(tMsg(t).sender)) L.reply.push(t); return; }
+      if (tri.priority === "read" && !(n && DO_CLEAR.includes(n.do))) { L.read.push(t); return; }
+      L.clear.push(t);
+    });
+    // Starred first in every lane, then: Reply oldest first (who has waited longest), Later by its date, the rest newest first.
+    const by = (f) => (a, b) => (tStar(b) - tStar(a)) || f(a, b);
+    L.reply.sort(by((a, b) => tDate(a) - tDate(b)));
+    const ld = (t) => { const n = (state.triage[t.id] || {}).next; return (n && n.date) || "9999"; };
+    L.later.sort(by((a, b) => (ld(a) < ld(b) ? -1 : ld(a) > ld(b) ? 1 : tDate(a) - tDate(b))));
+    L.read.sort(by((a, b) => tDate(b) - tDate(a))); L.clear.sort(by((a, b) => tDate(b) - tDate(a)));
+    L.waiting = featOn("waiting") ? state.dashWait.threads.slice() : [];
+    L.drafts = featOn("drafts") ? (state.draftsAll || []).slice() : [];
+    return L;
+  }
+  const LANES = () => [
+    ["reply", "Reply", "Nobody in your inbox is waiting on you."], ["drafts", "Drafts ready", "No drafts waiting in Gmail."], ["later", laterTitle(), "Nothing to schedule or hand off."],
+    ["waiting", "Waiting on others", "Nobody owes you a reply."], ["read", "Worth reading", "Nothing to read."], ["clear", "Clear out", "Nothing to clear."]
+  ];
+  const dashTitle = (k) => (k === "search" ? "Search" : (LANES().find((x) => x[0] === k) || [k, k])[1]);
+  function dashIds(k) {
+    if (k === "search") return ((state.dashSearch && state.dashSearch.threads) || []).map((t) => t.id);
+    const L = dashLanes(); return (L[k] || []).map((t) => t.id);
+  }
+  function laneRow(t, k) {
+    const m = tMsg(t); const tri = state.triage[t.id];
+    const who = t.waiting ? "To " + ((m.toRecipients || []).map(nameOf).join(", ") || "(no recipient)") : (nameOf(m.sender) || "(unknown sender)");
+    const unread = (m.labelIds || []).includes("UNREAD");
+    const days = Math.floor((Date.now() - tDate(t)) / 864e5);
+    const when = t.waiting ? '<span class="pill age">waiting ' + Math.max(1, Math.floor(state.age[t.id] || 0)) + 'd</span>' : k === "reply" && days >= 1 ? '<span class="pill age">' + days + 'd</span>' : '<span class="ld">' + esc(fmtDate(m.date)) + '</span>';
+    const A = isAll() ? acctById(t.acct) : null; const ac = A ? acctColor(A) : "";
+    const step = k === "waiting" ? (featOn("waiting") ? '<span class="nx"><button type="button" class="nxgo" data-dnudge="' + esc(t.id) + '" title="Open it and draft a short follow-up. Nothing is sent.">' + raSvg("reply") + '<span>Nudge</span></button></span>' : "")
+      : tri && tri.next ? nextChip(t, tri.next) : "";
+    return '<div class="lrow' + (unread ? " unread" : "") + '" role="button" tabindex="0" data-lopen="' + esc(t.id) + '" data-lane="' + esc(k) + '">'
+      + '<span class="lw">' + esc(who) + '</span>' + when
+      + '<span class="ls">' + esc(m.subject || "(no subject)") + '</span>'
+      + '<span class="lt">' + (A ? '<span class="pill acct"' + (ac ? ' style="--acc:' + ac + '"' : "") + '>' + esc(A.label || A.email || "account") + '</span>' : "") + (tStar(t) ? '<span class="pill star">starred</span>' : "")
+      + (tri && tri.why && k !== "waiting" ? '<span class="why">' + esc(tri.why) + '</span>' : "") + step
+      + '<a class="lgm" href="' + esc(gmailUrl(t)) + '" target="_blank" rel="noopener" title="Open in Gmail" aria-label="Open in Gmail">' + raSvg("gmail") + '</a></span></div>';
+  }
+  function draftLaneRow(d) {
+    const x = draftWhoSubj(d);
+    return '<div class="lrow" role="button" tabindex="0" data-tdraft="' + esc(d.id) + '">'
+      + '<span class="lw">To ' + esc(x.to) + '</span><span class="ld">' + esc(fmtDate((d._meta && d._meta.date) || d.date)) + '</span>'
+      + '<span class="ls">' + esc(x.subj) + '</span>'
+      + (d._meta && d._meta.snippet ? '<span class="lt"><span class="why">' + esc(d._meta.snippet) + '</span>' + (d.viewUrl ? '<a class="lgm" href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener" title="Open in Gmail" aria-label="Open in Gmail">' + raSvg("gmail") + '</a>' : "") + '</span>' : "")
+      + '</div>';
+  }
+  function laneCard(k, title, items, empty, extra) {
+    const n = items.length; const open = !!state.dashOpen[k];
+    const rows = (open ? items : items.slice(0, LANE_ROWS)).map((x) => (k === "drafts" ? draftLaneRow(x) : laneRow(x, k))).join("");
+    return '<section class="lane' + (n ? "" : " empty0") + (k === "search" ? " searchlane" : "") + '" id="lane-' + k + '" data-lanecard="' + k + '" aria-label="' + esc(title) + '">'
+      + '<div class="lhead"><h3>' + esc(title) + '</h3><span class="lc">' + (n || "") + '</span><span class="lx">' + (extra || "") + '</span></div>'
+      + (n ? '<div class="lrows">' + rows + '</div>' + (n > LANE_ROWS ? '<div class="lfoot"><button type="button" class="btn sm ghost" data-dmore="' + k + '">' + (open ? "Show fewer" : "Show all " + n) + '</button></div>' : "") : (empty ? '<div class="lempty">' + esc(empty) + '</div>' : ""))
+      + '</section>';
+  }
+  function renderDash(word) {
+    $("subject").textContent = "Dashboard"; updateLaneBar();
+    if (state.mode !== "normal") { reading.innerHTML = '<div class="dashw"><div class="note"><span class="spin"></span>Loading…</div></div>'; return; }
+    if (!state.threads.length && list.querySelector(".empty")) {
+      // Connecting, loading, or an error before the inbox arrived: show what the list would have said.
+      reading.innerHTML = '<div class="dashw">' + list.innerHTML + '</div>'; return;
+    }
+    loadDashWaiting(false);
+    const L = dashLanes(); const lanes = LANES(); const tri = featOn("triage");
+    const busy = $("triageBtn").disabled; const unsorted = L.unsorted.length;
+    const sortBox = !tri ? '<div class="dsort">Triage is off, so nothing is sorted into lanes. Turn it on in Settings → Skills.</div>'
+      : busy ? '<div class="dsort"><span class="spin"></span>' + esc($("triageBtn").textContent.replace(/…$/, "")) + '…</div>'
+      : unsorted || state.hasMore ? '<div class="dsort">' + (unsorted ? unsorted + " inbox thread" + (unsorted === 1 ? " isn't" : "s aren't") + " sorted yet." : "Older inbox mail isn't loaded or sorted.") + ' <button type="button" class="btn sm" data-dsort="1">Sort next ' + TRIAGE_MAX + '</button></div>' : "";
+    const lc = (k) => { const x = lanes.find((y) => y[0] === k); const items = L[k] || [];
+      const extra = k === "clear" ? (() => { const can = items.filter((t) => { const n = (state.triage[t.id] || {}).next; return !(n && n.do === "unsub"); }).length; return (featOn("review") && state.queue.length ? '<button type="button" class="lsb" data-dreview="1">Review ' + state.queue.length + '</button>' : "") + (can ? '<button type="button" class="lsb" data-bulk="clear" data-k="dash" data-mut title="Archive these, or file each in the folder Triage suggested. Unsubscribes are left for you. Undo puts them back.">Clear ' + can + '</button>' : ""); })()
+        : k === "read" ? (() => { const u = items.filter(isUnreadT).length; return u ? '<button type="button" class="lsb" data-bulk="read" data-k="dash" data-mut title="Mark these read">Mark ' + u + ' read</button>' : ""; })()
+        : k === "waiting" && state.dashWait.busy ? '<span class="spin"></span>'
+        : k === "drafts" && L.drafts.length ? '<button type="button" class="lsb" data-today="drafts">Review one at a time</button>' : "";
+      const empty = k === "waiting" && state.dashWait.err ? state.dashWait.err : k === "waiting" && !state.dashWait.at ? "Checking sent mail…" : k === "drafts" && !state.draftsAll ? (state.draftsErr ? "Couldn't check Gmail Drafts. Refresh to try again." : "Checking Gmail Drafts…") : x[2];
+      return laneCard(k, x[1], items, empty, extra); };
+    const show = (k) => (k === "drafts" ? featOn("drafts") : k === "waiting" ? featOn("waiting") : tri);
+    const left = ["reply", "drafts", "later"].filter(show), right = ["waiting", "read", "clear"].filter(show);
+    const strip = left.concat(right).map((k) => '<a href="#lane-' + k + '" data-djump="' + k + '">' + esc(lanes.find((y) => y[0] === k)[1]) + ' <b>' + (L[k] || []).length + '</b></a>').join("");
+    const S = state.dashSearch;
+    const search = S ? laneCard("search", 'Search: ' + S.q, S.threads || [], S.loading ? "Searching…" : S.err || "Nothing matched.", '<button type="button" class="lsb" data-dsclose="1" aria-label="Close search results">Close ×</button>') : "";
+    const keep = reading.scrollTop;
+    reading.innerHTML = '<div class="dashw">'
+      + '<div class="dhead"><h2>' + esc(new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })) + '</h2><span class="note">' + esc(word || "") + '</span></div>'
+      + '<nav class="dstrip" aria-label="Lanes">' + strip + '</nav>' + sortBox + search
+      + '<div class="dgrid"><div class="dcol">' + left.map(lc).join("") + '</div><div class="dcol">' + right.map(lc).join("") + '</div></div></div>';
+    reading.scrollTop = keep;
+  }
+  async function loadDashWaiting(force) {
+    const W = state.dashWait;
+    if (!featOn("waiting") || W.busy || (!force && W.at && Date.now() - W.at < 300000)) return;
+    W.busy = true; const gen = state.draftsGen;
+    try { const r = await findWaiting(() => gen === state.draftsGen); if (r) { W.threads = r.threads; W.err = ""; } }
+    catch (e) { W.err = "Couldn't check sent mail: " + mcpCopy(e, GMAIL); }
+    finally { W.busy = false; W.at = Date.now(); if (!state.selectedId && !state.thread) renderTodaySoon(); }
+  }
+  async function dashSearch(q) {
+    if (state.selectedId || state.thread) dashHome();
+    const S = state.dashSearch = { q: q, loading: true, threads: [] }; renderDash();
+    try {
+      const p = await call(GMAIL, "search_threads", { query: q, pageSize: 25, view: "THREAD_VIEW_SUMMARY" }, { cache: false });
+      if (state.dashSearch !== S) return; S.threads = (p && p.threads) || [];
+    } catch (e) { if (state.dashSearch !== S) return; S.err = mcpCopy(e, GMAIL); }
+    S.loading = false; if (!state.selectedId && !state.thread) renderDash();
+    const el = $("lane-search"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  // The bar over a thread (or a draft) opened from the dashboard: the way back, where you are in the lane, Prev and Next.
+  function laneList() { const ln = state.dashLane; if (!ln) return []; const live = ln.key === "search" || ln.key === "waiting" ? null : new Set(state.threads.map((t) => t.id)); return ln.ids.filter((id) => !live || live.has(id) || id === state.selectedId); }
+  function updateLaneBar() {
+    const bar = $("laneBar"); if (!DASH) { bar.hidden = true; return; }
+    const inDrafts = state.mode === "drafts";
+    bar.hidden = !(state.selectedId || inDrafts); document.body.classList.toggle("dash-home", bar.hidden);
+    if (bar.hidden) return;
+    let pos = "", i = -1, n = 0;
+    if (inDrafts) { const ds = state.drafts || []; n = ds.length; i = ds.findIndex((d) => d.id === state.dSel); pos = "Drafts" + (i >= 0 ? " · " + (i + 1) + " of " + n : n ? " · " + n : ""); }
+    else if (state.dashLane) { const ids = laneList(); n = ids.length; i = ids.indexOf(state.selectedId); pos = dashTitle(state.dashLane.key) + (i >= 0 ? " · " + (i + 1) + " of " + n : ""); }
+    $("lanePos").textContent = pos;
+    $("lanePrev").disabled = i <= 0; $("laneNext").disabled = i < 0 || i >= n - 1;
+  }
+  function laneStep(delta) {
+    if (state.mode === "drafts") { dMove(delta); return; }
+    const ids = laneList(); const i = ids.indexOf(state.selectedId); const id = ids[i + delta];
+    if (i < 0 || !id) { toast(delta > 0 ? "That was the last one in this lane." : "That's the first one in this lane.", "", 2500); return; }
+    openThread(id);
+  }
+  // After archive, move, snooze or send: the next thread in the lane, if there is one. Returns whether it opened one.
+  function dashAdvance(was) {
+    const ln = state.dashLane; if (!ln) return false;
+    const ids = laneList(); const i = ids.indexOf(was); ln.ids = ln.ids.filter((x) => x !== was);
+    const next = i >= 0 ? ids.slice(i + 1).find((x) => x !== was) : null;
+    if (!next) return false;
+    setTimeout(() => openThread(next), 0); return true;
+  }
+  function openFromLane(id, k) { state.dashLane = { key: k, ids: dashIds(k) }; if (!state.dashLane.ids.includes(id)) state.dashLane.ids.unshift(id); return openThread(id); }
+  function dashHome(word) {
+    state.dashLane = null;
+    if (state.mode === "drafts") { clickChip("inbox"); return; }
+    clearDesk(word); app.dataset.view = "list";
+  }
+  function maybeAutoTriage() {
+    if (!DASH || !featOn("autotriage") || state.mode !== "normal" || state.query !== "in:inbox" || $("triageBtn").disabled) return;
+    const fresh = state.threads.some((t) => { const r = state.triage[t.id]; return !r || (r.c && (t.messageCount || 1) > r.c); });
+    if (fresh) triage({ auto: true });
+  }
+  if (DASH) {
+    $("laneHome").addEventListener("click", () => dashHome());
+    $("lanePrev").addEventListener("click", () => laneStep(-1));
+    $("laneNext").addEventListener("click", () => laneStep(1));
+    reading.addEventListener("click", (ev) => {
+      if (state.selectedId || state.thread || state.mode !== "normal") return;
+      if (ev.target.closest("a.lgm")) return; // Open in Gmail: let the link do it
+      const bk = ev.target.closest("[data-bulk]"); if (bk) { ev.stopPropagation(); bulkClick(bk); return; }
+      const nx = ev.target.closest("[data-nx]"); if (nx) { ev.stopPropagation(); const row = nx.closest("[data-lane]"); if (nx.dataset.nx === "go") { if (row) state.dashLane = { key: row.dataset.lane, ids: dashIds(row.dataset.lane) }; runNext(nx.dataset.id, nx); } else dismissNext(nx.dataset.id); return; }
+      const nu = ev.target.closest("[data-dnudge]"); if (nu) { ev.stopPropagation(); const id = nu.dataset.dnudge; openFromLane(id, "waiting").then(() => { if (state.selectedId === id && state.thread) draftReply(INTENTS.nudge); }); return; }
+      if (ev.target.closest("[data-dsort]")) { triage(); return; }
+      if (ev.target.closest("[data-dreview]")) { openReview(); return; }
+      if (ev.target.closest("[data-dsclose]")) { state.dashSearch = null; $("q").value = ""; renderDash(); return; }
+      const mo = ev.target.closest("[data-dmore]"); if (mo) { state.dashOpen[mo.dataset.dmore] = !state.dashOpen[mo.dataset.dmore]; renderDash(); return; }
+      const j = ev.target.closest("[data-djump]"); if (j) { ev.preventDefault(); const el = $("lane-" + j.dataset.djump); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+      if (ev.target.closest("[data-retrylist]")) { loadThreads(false); return; }
+      const r = ev.target.closest("[data-lopen]"); if (r) { ev.stopPropagation(); openFromLane(r.dataset.lopen, r.dataset.lane); }
+    }, true);
+    reading.addEventListener("keydown", (ev) => {
+      const r = ev.target.closest && ev.target.closest(".lrow"); if (!r || ev.target !== r || (ev.key !== "Enter" && ev.key !== " ")) return;
+      ev.preventDefault(); r.click();
+    });
+  }
 
   // ---------- route: send this thread to the right systems ----------
   // Built-in actions: task, contact, snooze, remind. CONFIG.actions adds any connector tool:
@@ -4866,7 +5152,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   }
   // With no draft open, the desk says how many are left to review and starts you on the first.
   function renderDraftsHome(word) {
-    $("subject").textContent = "Drafts";
+    $("subject").textContent = "Drafts"; if (DASH) updateLaneBar();
     const all = state.drafts || [], left = all.filter((d) => !dChecked()[d.id]);
     reading.innerHTML = '<div class="empty"><h2>' + esc(word || (all.length ? (left.length ? left.length + " of " + all.length + " draft" + (all.length === 1 ? "" : "s") + " to review" : "Every draft is checked") : "No drafts")) + '</h2>'
       + '<p>' + (all.length ? "Open one on the left, or go through them in order. Each one gets the review checklist before it goes." : "Drafts from the morning run, from chat or from Gmail show up here.") + '</p>'
@@ -4989,7 +5275,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     if (state.dDirty && state.dSel && state.dSel !== id && !state.readOnly) { const ok = await saveDraftEdit(true); if (!ok) return; }
     state.dSel = id; state.dCur = null; state.dDirty = false; state.selectedId = null; state.thread = null; renderDrafts();
     app.dataset.view = "thread"; $("acts").hidden = true; compose.hidden = true; showSide(false); document.body.classList.add("thread-open");
-    $("subject").textContent = "Draft"; reading.innerHTML = '<div class="empty"><span class="spin"></span>Getting the draft…</div>';
+    $("subject").textContent = "Draft"; if (DASH) updateLaneBar(); reading.innerHTML = '<div class="empty"><span class="spin"></span>Getting the draft…</div>';
     let full; try { full = await draftWhole(d); } catch (e) { if (state.dSel === id) reading.innerHTML = '<div class="empty"><h2>Couldn\'t open this draft</h2><p>' + esc(mcpCopy(e, GMAIL) || "") + '</p></div>'; return; }
     if (state.dSel !== id) return;
     if (!full) { reading.innerHTML = '<div class="empty"><h2>Couldn\'t read this draft here</h2>' + (d.viewUrl ? '<p><a href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener">Open it in Gmail</a></p>' : "") + '</div>'; return; }
@@ -5241,10 +5527,12 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   }));
   $("askMode").addEventListener("click", () => { const on = $("askMode").getAttribute("aria-pressed") !== "true"; $("askMode").setAttribute("aria-pressed", String(on)); $("q").placeholder = on ? "Ask a question about your mail" : "Search mail"; $("q").focus(); });
   $("searchForm").addEventListener("submit", (ev) => { if ($("askMode").getAttribute("aria-pressed") === "true" && featOn("ask")) { ev.preventDefault(); ev.stopImmediatePropagation(); const qv = $("q").value.trim(); if (!qv) return; openAsk(); $("askQ").value = qv; runAsk(); } }, true);
+  // The dashboard keeps its lanes on the inbox: a search shows as its own lane on top instead of replacing the list.
+  if (DASH) $("searchForm").addEventListener("submit", (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); const q = $("q").value.trim(); if (q) dashSearch(q); }, true);
   $("searchForm").addEventListener("submit", (ev) => { ev.preventDefault(); const q = $("q").value.trim(); if (!q) return; document.querySelectorAll("#chips .chip").forEach((x) => x.classList.remove("on")); state.query = q; state.mode = "normal"; $("waitWrap").hidden = true; loadThreads(false); });
   $("fromSel").addEventListener("change", pickFrom);
   if ($("sigPeek")) { $("sigPeek").addEventListener("click", peekSig); $("sigChk").addEventListener("change", () => { $("sigNote").textContent = $("sigChk").checked ? "" : "Not added to this one."; }); }
-  $("refreshBtn").addEventListener("click", async () => { try { await invalGmail("search_threads"); } catch {} draftsAt = 0; loadThreads(false); });
+  $("refreshBtn").addEventListener("click", async () => { try { await invalGmail("search_threads"); } catch {} draftsAt = 0; if (DASH) loadDashWaiting(true); loadThreads(false); });
   $("moreBtn").addEventListener("click", () => loadThreads(true));
   list.addEventListener("click", (ev) => { if (ev.target.closest("[data-loadmore]")) loadThreads(true); });
   list.addEventListener("scroll", () => { if (state.hasMore && !state.loadingMore && list.scrollTop > 0 && list.scrollTop + list.clientHeight > list.scrollHeight - 240) loadThreads(true); }, { passive: true });
@@ -5379,6 +5667,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
     const b = ev.target.closest("[data-tab]"); if (!b) return; const k = b.dataset.tab;
     if (k === "tools") return;
     setTab(k);
+    if (k === "today" && DASH) { dashHome(); return; }
     if (k === "today") { state.selectedId = null; state.thread = null; document.body.classList.remove("thread-open"); $("acts").hidden = true; compose.hidden = true; showSide(false); app.dataset.view = "thread"; renderToday(); return; }
     clickChip(k === "waiting" ? "waiting" : "inbox"); app.dataset.view = "list";
   });
@@ -5541,7 +5830,14 @@ body.drafts-mode #triageBtn { visibility: hidden; }
   { const ro = ls.get("cm.ro"); setRO(ro === null ? !!CONFIG.readOnly : ro === "1", false); }
   { const wd = +(ls.get("cm.waitDays") || 0); if (wd) state.waitDays = wd; const sel = $("waitDays"); if (![...sel.options].some((o) => +o.value === state.waitDays)) { const o = document.createElement("option"); o.textContent = String(state.waitDays); sel.append(o); } sel.value = String(state.waitDays); }
   updateReviewBadge();
-  const saved = ls.get("ip.filter");
+  const saved = DASH ? null : ls.get("ip.filter"); // the dashboard always works from the inbox
+  if (DASH) {
+    // Search, Tools and Refresh move up into the header; the thread list itself stays hidden.
+    document.body.classList.add("dash");
+    document.querySelector("header.bar").insertBefore($("searchForm"), document.querySelector("header.bar .barright"));
+    document.querySelector("header.bar .barright").prepend($("refreshBtn")); $("refreshBtn").classList.remove("ghost");
+    const tt = document.querySelector('#tabbar [data-tab="today"]'); if (tt) tt.lastChild.textContent = "Dashboard";
+  }
   if (saved) { const c = document.querySelector('#chips .chip[data-key="' + saved + '"]'); if (c && !c.classList.contains("feat-off")) { document.querySelectorAll("#chips .chip").forEach((x) => x.classList.toggle("on", x === c)); state.key = saved; state.query = c.dataset.q; state.mode = c.dataset.mode || "normal"; $("waitWrap").hidden = state.mode !== "waiting"; } }
   list.innerHTML = '<div class="empty"><span class="spin"></span>Connecting to Gmail…</div>';
 
