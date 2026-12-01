@@ -16,6 +16,16 @@ layout: "dashboard",
 
 `"list"` (the default) is the mail-client layout described in the other guides. Everything else works the same in both: Triage, the context panel, replying, Drafts, Route, Snooze, rules, Settings.
 
+## Since you were last here
+
+When mail has come in since your last visit, a short briefing sits at the top: three to six lines on what arrived, most important first (*Dana Ruiz wants to lock the gold sponsorship by Friday*), with routine mail grouped into one line. Click a line to open its threads: one opens straight away, several open as a lane of their own. **Dismiss** hides it until your next visit.
+
+New threads also get a **new** mark on their row, and each lane and the strip under the date say how many are new.
+
+![The briefing above the lanes, with new marks on the strip and the rows](images/dashboard-brief.webp)
+
+It's one Claude call per visit, made after the new mail is sorted, with the sender, subject, preview and sort of each new thread (up to 40), on your triage model (`triageAI`). Your last visit is when you last opened the dashboard on any of your devices (see [Your sort on every device](#your-sort-on-every-device)). Turn it off in **Settings → Skills → Since you were last here**.
+
 ## The lanes
 
 When the dashboard opens, it sorts any inbox threads it hasn't sorted yet (new ones, and ones with new messages since), the same way **Triage** does, then lays them out by what you'll do next:
@@ -82,6 +92,16 @@ From the dashboard, `j` opens the first thread of the first lane with something 
 - When more of your inbox isn't sorted yet (a long backlog, or older mail not loaded), a line above the lanes says so, with **Sort next**. Each press takes the next batch, loading older mail as needed.
 - Sorting results are kept in your browser for 14 days, as in the list layout. A thread whose sort expired is sorted again.
 
+## Your sort on every device
+
+The dashboard keeps its sort (each thread's lane, reason and next step) and the time of your last visit in the artifact's own database, under a private path that belongs to you. So a thread sorted on your laptop is already in its lane on your phone, nothing is sorted twice, and "since you were last here" counts from your last visit anywhere. Nobody else who can open the artifact can read it.
+
+The sort also stays in your browser for 14 days, so the page shows it at once while the database answers.
+
+If the database isn't available where you open the page, the dashboard falls back to Gmail labels: each sorted inbox thread gets `CB/Sorted/Reply`, `CB/Sorted/Read` or `CB/Sorted/Skip`, so the category follows you even though the reason and next step stay in that browser. These are the only labels it adds on its own, and only in that case. Read-only mode turns them off.
+
+To keep the sort in each browser only, set `syncTriage: false` in CONFIG.
+
 ## Search
 
 The search box sits in the header. A search shows its results as a lane at the top of the dashboard, so the other lanes stay as they are. **Close ×** puts it away. Switch on **Ask** in the box to ask a question about your mail instead.
@@ -94,15 +114,17 @@ Your account (and the account switcher, with several Gmail accounts through Comp
 
 ## On a phone
 
-The lanes stack in one column, with the lane strip at the top. Tap a row to open the thread full-screen, with the lane bar above it. The tab bar has **Dashboard** and **Tools**.
+The lanes stack in one column. The lane strip sticks to the top as you scroll and jumps to a lane; tap a lane's name to fold or open it (lanes with more than three rows start folded, except Reply and Drafts ready). Tap a row to open the thread full-screen, with the lane bar above it. The tab bar has **Dashboard**, **Search** and **Tools**.
 
 <img src="images/phone-dashboard.webp" alt="The dashboard on a phone" width="260">
 
 ## What it touches
 
 - **Gmail:** reads the inbox, your sent mail (for Waiting) and your drafts. Nothing changes until you press something. Reply buttons and Nudge create a draft (`create_draft`); Undo deletes it (`delete_draft`). Done, Clear, Mark read and a rule's suggestion change labels, with Undo. Nothing is ever sent from the dashboard itself; sending happens in Gmail, or from a thread or the Drafts walkthrough.
-- **The AI:** sorting sends the sender, subject and preview of each unsorted inbox thread, as Triage does. A reply button sends the thread and, with *My tone with them* on, a few of your earlier emails to that person. Check all sends each draft and the message it answers.
-- Read-only mode blocks every one of these writes.
+- **The artifact's database:** your sort and the time of your last visit, under your own private path (`data/users/<you>/`). Nothing else.
+- **The AI:** the briefing sends the sender, subject, preview and sort of each new thread. Sorting sends the sender, subject and preview of each unsorted inbox thread, as Triage does. A reply button sends the thread and, with *My tone with them* on, a few of your earlier emails to that person. Check all sends each draft and the message it answers.
+- Only when the database isn't available: `CB/Sorted/…` labels on sorted inbox threads (see above).
+- Read-only mode blocks every one of these Gmail writes.
 
 ## Related
 

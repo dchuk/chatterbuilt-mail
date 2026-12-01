@@ -66,6 +66,7 @@
     ],
     labelPrefix: "CB",        // Gmail labels: CB/Snooze/2026-11-05, CB/Remind/2026-11-05, CB/Drafted
     layout: "list",           // or "dashboard": lanes of work as the home screen instead of an inbox list (docs/dashboard.md)
+    // syncTriage: false,     // the dashboard keeps its sort in the artifact's database, per person; false keeps it per browser
 
     repoUrl: "https://github.com/mrhinkle/chatterbuilt-mail",
     supportUrl: "https://github.com/mrhinkle/chatterbuilt-mail/issues"

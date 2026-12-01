@@ -621,6 +621,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
 
 /* Dashboard layout (CONFIG.layout: "dashboard"): no thread list. The desk shows lanes of work when no thread is open,
    and a thread opened from a lane gets a bar to step through that lane and get back. Search sits in the header. */
+body:not(.dash) .dash-only { display: none !important; }
 body.dash .rail, body.dash .listtog, body.dash #railSplit, body.dash #triageBtn, body.dash .back { display: none !important; }
 body.dash .main, body.dash .main.has-side { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1180px) { body.dash .main.has-side { grid-template-columns: minmax(0, 1fr) var(--side-w, minmax(260px, 320px)); } body.dash .main.has-side.side-min { grid-template-columns: minmax(0, 1fr) 38px; } }
@@ -677,6 +678,19 @@ body.dash.dash-home .deskhead { display: none; }
 .pill.ok { background: var(--ok-soft); color: var(--ok); text-transform: none; letter-spacing: 0; }
 .pill.warn { background: var(--warm-soft); color: var(--warm); text-transform: none; letter-spacing: 0; }
 .pill.prop { background: var(--violet-soft); color: var(--violet); text-transform: none; letter-spacing: 0; }
+.pill.new { background: var(--accent-soft); color: var(--accent); text-transform: none; letter-spacing: 0; }
+.dstrip a .pill.new { padding: 0 6px; font-size: 10.5px; }
+.lfold { font: inherit; font-weight: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; }
+.lfold:hover { color: var(--accent); }
+.brief { border: 1px solid rgba(37, 99, 235, 0.35); border-left: 3px solid var(--accent); border-radius: 6px; background: rgba(255, 255, 255, 0.9); }
+.brief > .note { padding: 10px 12px; }
+.brief .lhead { flex-wrap: wrap; row-gap: 2px; }
+@media (max-width: 860px) { .brief .lhead .lc { order: 3; flex-basis: 100%; } }
+.blines { list-style: none; margin: 0; padding: 6px 0; }
+.blines li > span, .bline { display: flex; align-items: baseline; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 5px 12px; font: inherit; font-size: 13.5px; color: var(--fg); }
+.bline { cursor: pointer; }
+.bline:hover { background: var(--hover); }
+.bline .bn { margin-left: auto; font-size: 11.5px; font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; }
 .lfoot { padding: 6px 12px 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
 .lempty { padding: 0 12px 10px; font-size: 12.5px; color: var(--muted); }
 
@@ -685,6 +699,12 @@ body.dash.dash-home .deskhead { display: none; }
   body.dash header.bar .search { order: 5; flex-basis: 100%; max-width: none; }
   body.dash #tabbar [data-tab="inbox"], body.dash #tabbar [data-tab="waiting"] { display: none; }
   .dashw { padding: 14px 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
+  body.dash .dstrip { position: sticky; top: 0; z-index: 3; margin: 0 -12px; padding: 8px 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--line); }
+  body.dash .dstrip::-webkit-scrollbar { display: none; }
+  body.dash .dstrip a { flex: none; }
+  body.dash .dstrip a, body.dash .lfold { min-height: 32px; }
+  body.dash #refreshBtn, body.dash #status { display: none; }
+  .lrow .ldone { min-height: 30px; }
 }
 @media (max-width: 860px) {
   .app { padding-block: 0; padding-left: 0; padding-right: 0; gap: 0; }
@@ -911,6 +931,7 @@ body.dash.dash-home .deskhead { display: none; }
     <button type="button" data-tab="today" data-feat="today"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Today</button>
     <button type="button" data-tab="inbox" aria-current="page"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5 6.2 6.5A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.9 1.5L20 13.5"/><path d="M4 13.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5h-4.5l-1.2 2h-4.6l-1.2-2z"/></svg>Inbox</button>
     <button type="button" data-tab="waiting" data-feat="waiting"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>Waiting</button>
+    <button type="button" data-tab="search" class="dash-only"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></svg>Search</button>
     <button type="button" data-tab="tools" id="tabTools" aria-haspopup="menu" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Tools<span class="badge" id="tabToolsCount" hidden>0</span></button>
   </nav>
 </div>
@@ -1051,6 +1072,8 @@ body.dash.dash-home .deskhead { display: none; }
     triageAI: null,           // Claude settings for triage only, e.g. { model: "claude-sonnet-5-5", effort: "high" }; null lets Claude's interface decide
     layout: "list",           // "list": the mail-client layout (thread list, thread, context). "dashboard": lanes of work as the home screen
                               //   (Reply, Drafts ready, Later, Waiting, Worth reading, Clear out); threads open one at a time from a lane
+    // syncTriage: with the dashboard, the sort and your last visit are kept in the artifact's database (your private path),
+                              //   shared by your devices; false keeps them per browser. Needs the db and user capabilities.
     repoUrl: "https://github.com/mrhinkle/chatterbuilt-mail",
     supportUrl: "https://github.com/mrhinkle/chatterbuilt-mail/issues"
   };
@@ -1108,7 +1131,8 @@ body.dash.dash-home .deskhead { display: none; }
       Object.keys(o).forEach((id) => { const r = o[id]; if (r && r.at > cut && ["reply", "read", "skip"].includes(r.priority)) state.triage[id] = r; });
     } catch { /* nothing kept, or storage unavailable: start fresh */ }
   })();
-  function saveTriage() {
+  function saveTriage() { syncStamp(); saveTriageLocal(); syncSoon(); }
+  function saveTriageLocal() {
     // Merge into what's stored, newest first, so results from another view or an earlier sitting aren't dropped.
     try {
       let old = {}; try { old = JSON.parse(ls.get(TRI_KEY) || "{}") || {}; } catch {}
@@ -1116,6 +1140,107 @@ body.dash.dash-home .deskhead { display: none; }
       const keep = Object.entries(Object.assign(old, state.triage)).filter(([, r]) => r && r.at > cut).sort((a, b) => b[1].at - a[1].at).slice(0, TRI_KEEP);
       ls.set(TRI_KEY, JSON.stringify(Object.fromEntries(keep)));
     } catch {}
+  }
+  // ---------- triage that follows you between devices ----------
+  // With CONFIG.syncTriage (on by default in the dashboard layout), sorting results and the time of your last visit
+  // are kept in this artifact's database, under your own private path (data/users/<you>/): every device you open the
+  // page on shares one sort, and nobody else who can open the artifact can read it. Each record carries u (when it
+  // last changed); the newer one wins. If the database isn't available in this view, the sort falls back to Gmail
+  // labels (CB/Sorted/Reply, Read, Skip), which carry the category but not the reason or next step.
+  const SYNC_ON = CONFIG.syncTriage === undefined ? DASH : !!CONFIG.syncTriage;
+  const SYNC_BUCKETS = 8;
+  state.sync = { mode: "", db: null, uid: null, written: {}, sig: {}, timer: null, busy: false, again: false, ready: false };
+  const bucketOf = (id) => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % SYNC_BUCKETS; };
+  // Called from saveTriage: stamp what changed, then write soon.
+  function syncStamp() {
+    const S = state.sync; const now = Date.now();
+    // A record seen for the first time keeps its own time; one that changed since gets now.
+    Object.entries(state.triage).forEach(([id, r]) => { const sg = JSON.stringify([r.priority, r.why, r.next, r.c, r.keep, r.at]); if (S.sig[id] !== sg) { if (S.sig[id] === undefined) { if (!r.u) r.u = r.at; } else r.u = now; S.sig[id] = sg; } });
+  }
+  function syncSoon() { const S = state.sync; if (!S || S.mode !== "db") return; clearTimeout(S.timer); S.timer = setTimeout(syncFlush, 1500); }
+  async function syncFlush() {
+    // Nothing goes up until the database has answered once: a sort that finishes first would otherwise replace what
+    // another device wrote. The first answer merges in, then writes whatever is new here.
+    const S = state.sync; if (S.mode !== "db" || !S.ready) return;
+    if (S.busy) { S.again = true; return; } S.busy = true;
+    try {
+      const cut = Date.now() - TRI_DAYS * 864e5; const bk = Array.from({ length: SYNC_BUCKETS }, () => ({}));
+      Object.entries(state.triage).filter(([, r]) => r && r.at > cut).sort((a, b) => b[1].at - a[1].at).slice(0, TRI_KEEP).forEach(([id, r]) => { bk[bucketOf(id)][id] = r; });
+      for (let k = 0; k < SYNC_BUCKETS; k++) {
+        const json = JSON.stringify(bk[k]); if (S.written["tri-" + k] === json || (json === "{}" && S.written["tri-" + k] === undefined)) continue;
+        await S.db.collection("data/users/" + S.uid).doc("tri-" + k).set({ t: bk[k] }); // one write at a time per document
+        S.written["tri-" + k] = json;
+      }
+    } catch (e) {
+      // Not writable here (a view-only share, or out of room): keep sorting in this browser only.
+      if (e && ["invalid_argument", "quota_exceeded", "revoked", "not_granted", "capability_disabled", "capability_removed"].includes(e.code)) S.mode = "";
+    } finally { S.busy = false; if (S.again) { S.again = false; syncSoon(); } }
+  }
+  function syncMerge(entries) {
+    const cut = Date.now() - TRI_DAYS * 864e5; let changed = false;
+    Object.entries(entries || {}).forEach(([id, r]) => {
+      if (!r || !["reply", "read", "skip"].includes(r.priority) || !(r.at > cut)) return;
+      const cur = state.triage[id];
+      if (!cur || (r.u || r.at) > (cur.u || cur.at)) { state.triage[id] = Object.assign({}, r); state.sync.sig[id] = JSON.stringify([r.priority, r.why, r.next, r.c, r.keep, r.at]); changed = true; }
+    });
+    return changed;
+  }
+  // The visit before this one: what "since you were last here" counts from. Read once when the page opens, from this
+  // browser and (when it answers) the database; this visit is written about ten seconds in.
+  state.visit = { since: +(ls.get("cm.lastVisit") || 0), opened: Date.now(), written: false };
+  function visitMerge(last) { if (!state.visit.written && +last > state.visit.since) { state.visit.since = +last; if (DASH) renderTodaySoon(); } }
+  setTimeout(() => {
+    const V = state.visit; V.written = true; ls.set("cm.lastVisit", String(V.opened));
+    const S = state.sync; if (S.mode === "db") S.db.collection("data/users/" + S.uid).doc("visit").set({ last: V.opened }).catch(() => {});
+  }, 10000);
+  async function startSync() {
+    if (!SYNC_ON || !(window.claude && window.claude.use)) return;
+    const S = state.sync;
+    try {
+      const db = await claude.use("db"); const user = db ? await claude.use("user") : null; const uid = user ? await user.id() : null;
+      if (db && uid) {
+        Object.assign(S, { mode: "db", db: db, uid: uid }); syncStamp();
+        S.db.collection("data/users/" + uid).onSnapshot((snap) => {
+          let changed = false;
+          snap.docs.forEach((d) => {
+            const b = d.data() || {};
+            if (d.id === "visit") { visitMerge(b.last); return; }
+            if (!/^tri-\d+$/.test(d.id)) return;
+            if (syncMerge(b.t)) changed = true;
+            if (!d.metadata.hasPendingWrites) S.written[d.id] = JSON.stringify(b.t || {});
+          });
+          if (!snap.metadata.fromCache) S.ready = true;
+          if (changed) { saveTriageLocal(); renderList(); maybeAutoTriage(); }
+          syncSoon(); // anything sorted here before the database answered goes up now
+        }, () => { S.mode = ""; });
+        return;
+      }
+    } catch { /* no database in this view */ }
+    S.mode = "labels"; labelSortLoad();
+  }
+  // ---- the label fallback ----
+  const SORT_LABEL = { reply: "Reply", read: "Read", skip: "Skip" };
+  async function labelSortLoad() {
+    let n = 0;
+    for (const [pr, nm] of Object.entries(SORT_LABEL)) {
+      try {
+        const p = await call(GMAIL, "search_threads", { query: 'in:inbox label:"' + LP() + "/Sorted/" + nm + '"', pageSize: 50, view: "THREAD_VIEW_IDS_ONLY" }, { cache: false });
+        ((p && p.threads) || []).forEach((t) => { if (t && t.id && !state.triage[t.id]) { state.triage[t.id] = { priority: pr, why: "", next: null, at: Date.now() - 1000, c: 0, fromLabel: true }; n++; } });
+      } catch { return; }
+    }
+    if (n) { saveTriageLocal(); renderList(); }
+  }
+  // After a sort, each thread gets its category's label and loses the other two. One label change at a time, never
+  // retried; the first failure stops it. Read-only blocks it like any other change.
+  async function labelSortWrite(ids) {
+    if (state.sync.mode !== "labels" || state.readOnly || !ids.length) return;
+    try {
+      const L = {}; for (const [pr, nm] of Object.entries(SORT_LABEL)) L[pr] = (await ensureLabel(LP() + "/Sorted/" + nm)).labelId;
+      for (const id of ids) {
+        const r = state.triage[id]; if (!r || r.fromLabel) continue;
+        await threadOp(id, [L[r.priority]], Object.keys(L).filter((k) => k !== r.priority).map((k) => L[k]));
+      }
+    } catch { /* the sort still stands in this browser */ }
   }
   let toastTimer = null;
   function toast(html, cls, ms) { let t = document.querySelector(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite"); document.body.append(t); } t.className = "toast " + (cls || ""); t.innerHTML = html; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), ms || 6000); }
@@ -1141,6 +1266,7 @@ body.dash.dash-home .deskhead { display: none; }
     { key: "context", name: "Context from your systems", desc: "When you open a thread, checks your connected systems (meetings, calendar, tasks, pipeline, contacts, newsletters, memory) for that person and topic, and shows what matters: open commitments, the last meeting, pipeline status. Drafts and the pre-send check use it too.", how: "Automatic when you open a thread. Turn off Context, under Draft with, to leave it out of a draft.", needs: () => (CONFIG.context || []).length > 0, need: "Ask Claude to run chatterbuilt-mail-setup and name the systems to check." },
     { key: "more", name: "More context", desc: "Looks the person and their company up on the public web through a search connector you choose, then writes a short, cited briefing. Runs only when you press it, and its results stay separate from what your own systems say. Turn on Web context under Draft with to use it in a reply.", how: "More context in the context panel.", needs: () => (CONFIG.lookup || []).length > 0, need: "Ask Claude to run chatterbuilt-mail-setup and connect a web search tool (Exa, Perplexity, Tavily, Firecrawl or similar)." },
     { key: "autotriage", name: "Sort new mail on open", desc: "The dashboard sorts new and changed inbox threads as soon as it loads, so each lane is current without pressing anything. It only sends threads it hasn't sorted yet, up to your triage size.", how: "Automatic on the dashboard. Sort next on the dashboard takes older mail.", needs: () => DASH && featOn("triage"), need: "Only in the dashboard layout. Ask Claude to set layout to \"dashboard\" in your copy." },
+    { key: "briefing", name: "Since you were last here", desc: "On the dashboard, a few lines at the top on what came in since your last visit, most important first, each linked to its threads, and a new mark on new rows. One Claude call per visit, with the sender, subject and preview of each new thread.", how: "Automatic on the dashboard once new mail is sorted. Dismiss hides it until your next visit.", needs: () => DASH && featOn("triage"), need: "Only in the dashboard layout, with Triage on." },
     { key: "today", name: "Today", desc: "When no thread is open: drafts waiting in Gmail, what needs you, suggestions in Review, who owes you a reply, and your next meeting.", how: "Close a thread, or tap Today on a phone." },
     { key: "route", name: "Route", desc: "Suggests where a thread should go across your systems (a task, a Slack handoff, a contact, a snooze, a reminder) with the text already written. You edit and approve; nothing runs on its own.", how: "Route above the thread, or press o." },
     { key: "snooze", name: "Snooze and remind-me", desc: "Snooze a thread until a date, or get it back if nobody replies. Both are Gmail labels, so the morning run and Gmail itself see them.", how: "Snooze above the thread (b), or tick Remind me under the reply box." },
@@ -2273,7 +2399,7 @@ body.dash.dash-home .deskhead { display: none; }
       // Same order as the list's groups (Needs you, Worth reading, FYI, Not sorted yet), so j/k follows what's on screen.
       const order = { reply: 0, read: 1, skip: 2 };
       state.threads.sort((a, b) => (order[(state.triage[a.id] || {}).priority] ?? 3) - (order[(state.triage[b.id] || {}).priority] ?? 3));
-      saveTriage();
+      saveTriage(); labelSortWrite(pick.map((t) => t.id).filter((id) => state.triage[id]));
       renderList();
       const sorted = pick.filter((t) => state.triage[t.id]).length; const nn = pick.filter((t) => (state.triage[t.id] || {}).next).length;
       const total = state.threads.filter((t) => state.triage[t.id]).length; const more = unsorted().length > 0 || state.hasMore;
@@ -4474,7 +4600,7 @@ body.dash.dash-home .deskhead { display: none; }
       + (tickable ? '<label class="lchk" title="' + (ticked ? "Clear takes this one. Untick to keep it." : "Kept: Clear leaves it.") + '"><input type="checkbox" data-dtick="' + esc(t.id) + '"' + (ticked ? " checked" : "") + ' aria-label="Include in Clear: ' + esc(who) + '"></label>' : "")
       + '<span class="lw">' + esc(who) + '</span>' + when
       + '<span class="ls">' + esc(m.subject || "(no subject)") + '</span>'
-      + '<span class="lt">' + (A ? '<span class="pill acct"' + (ac ? ' style="--acc:' + ac + '"' : "") + '>' + esc(A.label || A.email || "account") + '</span>' : "") + (tStar(t) ? '<span class="pill star">starred</span>' : "")
+      + '<span class="lt">' + (isNewT(t) && k !== "waiting" ? '<span class="pill new">new</span>' : "") + (A ? '<span class="pill acct"' + (ac ? ' style="--acc:' + ac + '"' : "") + '>' + esc(A.label || A.email || "account") + '</span>' : "") + (tStar(t) ? '<span class="pill star">starred</span>' : "")
       + (k === "waiting" && state.draftMap[t.id] ? '<span class="pill drafted">draft in Gmail</span>' : "")
       + (tri && tri.why && k !== "waiting" ? '<span class="why">' + esc(tri.why) + '</span>' : "") + step
       + '<span class="lact">' + done + '<a class="lgm" href="' + esc(gmailUrl(t)) + '" target="_blank" rel="noopener" title="Open in Gmail" aria-label="Open in Gmail">' + raSvg("gmail") + '</a></span></span></div>';
@@ -4497,12 +4623,16 @@ body.dash.dash-home .deskhead { display: none; }
       + '<span class="lact">' + (d.viewUrl ? '<a class="lgm" href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener" title="Open this draft in Gmail">' + raSvg("gmail") + 'Open in Gmail</a>' : "") + '</span></span>'
       + '</div>';
   }
+  // On a phone the lanes stack: the doing lanes (and any short lane) start open, the rest folded to their header.
+  state.dashFold = {};
+  const laneFolded = (k, n) => (state.dashFold[k] !== undefined ? state.dashFold[k] : phoneMQ.matches && n > 3 && !["reply", "drafts", "search"].includes(k));
   function laneCard(k, title, items, empty, extra) {
-    const n = items.length; const open = !!state.dashOpen[k];
+    const n = items.length; const open = !!state.dashOpen[k]; const folded = n > 0 && laneFolded(k, n);
+    const nn = ["reply", "later", "read", "clear"].includes(k) ? items.filter(isNewT).length : 0;
     const rows = (open ? items : items.slice(0, LANE_ROWS)).map((x) => (k === "drafts" ? draftLaneRow(x) : laneRow(x, k))).join("");
     return '<section class="lane' + (n ? "" : " empty0") + (k === "search" ? " searchlane" : "") + '" id="lane-' + k + '" data-lanecard="' + k + '" aria-label="' + esc(title) + '">'
-      + '<div class="lhead"><h3>' + esc(title) + '</h3><span class="lc">' + (n || "") + '</span><span class="lx">' + (extra || "") + '</span></div>'
-      + (n ? '<div class="lrows">' + rows + '</div>' + (n > LANE_ROWS ? '<div class="lfoot"><button type="button" class="btn sm ghost" data-dmore="' + k + '">' + (open ? "Show fewer" : "Show all " + n) + '</button></div>' : "") : (empty ? '<div class="lempty">' + esc(empty) + '</div>' : ""))
+      + '<div class="lhead"><h3>' + (n ? '<button type="button" class="lfold" data-dfold="' + k + '" aria-expanded="' + !folded + '" title="' + (folded ? "Show" : "Fold") + ' this lane">' + esc(title) + '</button>' : esc(title)) + '</h3><span class="lc">' + (n || "") + '</span>' + (nn ? '<span class="pill new">' + nn + ' new</span>' : "") + '<span class="lx">' + (extra || "") + '</span></div>'
+      + (n && folded ? "" : n ? '<div class="lrows">' + rows + '</div>' + (n > LANE_ROWS ? '<div class="lfoot"><button type="button" class="btn sm ghost" data-dmore="' + k + '">' + (open ? "Show fewer" : "Show all " + n) + '</button></div>' : "") : (empty ? '<div class="lempty">' + esc(empty) + '</div>' : ""))
       + '</section>';
   }
   function renderDash(word) {
@@ -4532,15 +4662,17 @@ body.dash.dash-home .deskhead { display: none; }
       return laneCard(k, x[1], items, empty, extra); };
     const show = (k) => (k === "drafts" ? featOn("drafts") : k === "waiting" ? featOn("waiting") : tri);
     const left = ["reply", "drafts", "later"].filter(show), right = ["waiting", "read", "clear"].filter(show);
-    const strip = left.concat(right).map((k) => '<a href="#lane-' + k + '" data-djump="' + k + '">' + esc(lanes.find((y) => y[0] === k)[1]) + ' <b>' + (L[k] || []).length + '</b></a>').join("");
+    const newIn = (k) => (["reply", "later", "read", "clear"].includes(k) ? (L[k] || []).filter(isNewT).length : 0);
+    const strip = left.concat(right).map((k) => { const nn = newIn(k); return '<a href="#lane-' + k + '" data-djump="' + k + '">' + esc(lanes.find((y) => y[0] === k)[1]) + ' <b>' + (L[k] || []).length + '</b>' + (nn ? '<span class="pill new">' + nn + ' new</span>' : "") + '</a>'; }).join("");
     const S = state.dashSearch;
-    const search = S ? laneCard("search", 'Search: ' + S.q, S.threads || [], S.loading ? "Searching…" : S.err || "Nothing matched.", '<button type="button" class="lsb" data-dsclose="1" aria-label="Close search results">Close ×</button>') : "";
+    const search = S ? laneCard("search", S.title || 'Search: ' + S.q, S.threads || [], S.loading ? "Searching…" : S.err || "Nothing matched.", '<button type="button" class="lsb" data-dsclose="1" aria-label="Close search results">Close ×</button>') : "";
     const keep = reading.scrollTop;
     reading.innerHTML = '<div class="dashw">'
       + '<div class="dhead"><h2>' + esc(new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })) + '</h2><span class="note">' + esc(word || "") + '</span></div>'
-      + '<nav class="dstrip" aria-label="Lanes">' + strip + '</nav>' + sortBox + search
+      + '<nav class="dstrip" aria-label="Lanes">' + strip + '</nav>' + briefCard() + sortBox + search
       + '<div class="dgrid"><div class="dcol">' + left.map(lc).join("") + '</div><div class="dcol">' + right.map(lc).join("") + '</div></div></div>';
     reading.scrollTop = keep;
+    maybeBrief();
   }
   async function loadDashWaiting(force) {
     const W = state.dashWait;
@@ -4685,6 +4817,9 @@ body.dash.dash-home .deskhead { display: none; }
       const dp = ev.target.closest("[data-dprop]"); if (dp) { ev.stopPropagation(); applyDashProp(dp.dataset.dprop); return; }
       const dx = ev.target.closest("[data-dpropx]"); if (dx) { ev.stopPropagation(); const pr = dashProp(dx.dataset.dpropx); if (pr) { recordRejects([pr]); dropProposals([pr.threadId]); renderDash(); toast("Dismissed. Nothing was changed.", "", 3000); } return; }
       if (ev.target.closest("[data-dcheckall]")) { checkAllDrafts(); return; }
+      const fo = ev.target.closest("[data-dfold]"); if (fo) { const k = fo.dataset.dfold; const L = dashLanes(); state.dashFold[k] = !laneFolded(k, k === "search" ? 0 : (L[k] || []).length); renderDash(); return; }
+      const bf = ev.target.closest("[data-dbrief]"); if (bf) { if (bf.dataset.dbrief === "hide") { ls.set("cm.briefHidden", String(state.visit.since)); renderDash(); } else { state.brief.ids = ""; maybeBrief(); } return; }
+      const bl = ev.target.closest("[data-dbline]"); if (bl) { openBriefLine(+bl.dataset.dbline); return; }
       if (ev.target.closest("[data-dsort]")) { triage(); return; }
       if (ev.target.closest("[data-dreview]")) { openReview(); return; }
       if (ev.target.closest("[data-dsclose]")) { state.dashSearch = null; $("q").value = ""; renderDash(); return; }
@@ -4698,6 +4833,51 @@ body.dash.dash-home .deskhead { display: none; }
       ev.preventDefault(); r.click();
     });
   }
+
+  // ---------- since you were last here ----------
+  // New mail since your last visit gets a "new" mark on its row and lane, and a short briefing at the top: a few lines
+  // on what came in, each linked to its threads. One Claude call per visit, after the new mail is sorted, with only
+  // the sender, subject, preview and sort of each new thread. Dismiss hides it until the next visit.
+  state.brief = { since: -1, busy: false, lines: null, err: "", ids: "" };
+  const isNewT = (t) => state.visit.since > 0 && tDate(t) > state.visit.since;
+  function briefNew() { return (state.mode === "normal" ? state.threads : []).filter((t) => isNewT(t) && state.triage[t.id]); }
+  async function maybeBrief() {
+    const B = state.brief; if (!DASH || !featOn("briefing") || B.busy || state.visit.since <= 0) return;
+    if (ls.get("cm.briefHidden") === String(state.visit.since)) return;
+    const ts = briefNew(); const key = ts.map((t) => t.id).sort().join(",");
+    if (!ts.length || (B.since === state.visit.since && B.ids === key)) return;
+    if (state.threads.some((t) => isNewT(t) && !state.triage[t.id]) && $("triageBtn").disabled) return; // wait for the sort
+    B.busy = true; B.since = state.visit.since; B.ids = key; B.err = ""; renderTodaySoon();
+    try {
+      const rows = ts.slice(0, 40).map((t) => { const m = tMsg(t); const r = state.triage[t.id]; return { id: t.id, from: m.sender || "", subject: m.subject || "", preview: (state.preview[t.id] || decodeEnt(m.snippet) || "").slice(0, 160), sort: r.priority, why: r.why }; });
+      const text = await ask(MARK + " You brief " + OWNER + " on what arrived in their inbox since they last looked. Reply with JSON only.",
+        "Write 3 to 6 short lines (at most 16 words each) that tell " + OWNER + " what came in, most important first: name people and what they want or what happened; group routine mail into one line with a count (\"9 receipts and newsletters\"). Plain words, no emoji, no em dashes. Each line lists the ids of the threads it covers.\n"
+        + "Reply with only a JSON array: [{\"text\": string, \"ids\": [string]}].\n\n" + JSON.stringify(rows), { max_tokens: 1500, claude: CONFIG.triageAI || null });
+      const out = parseJsonArray(text); if (!out) throw { code: "tool_error", message: "the briefing didn't come back in the expected shape" };
+      const known = new Set(ts.map((t) => t.id));
+      B.lines = out.filter((x) => x && x.text).slice(0, 6).map((x) => ({ text: String(x.text), ids: [].concat(x.ids || []).map(String).filter((id) => known.has(id)) }));
+    } catch (e) { B.err = mcpCopy(e, aiLabel()) || "Stopped."; B.lines = null; }
+    finally { B.busy = false; renderTodaySoon(); }
+  }
+  function briefCard() {
+    const B = state.brief; if (!featOn("briefing") || state.visit.since <= 0 || ls.get("cm.briefHidden") === String(state.visit.since)) return "";
+    const n = briefNew().length; if (!n && !B.busy) return "";
+    const when = new Date(state.visit.since).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const body = B.busy ? '<div class="note"><span class="spin"></span>Reading what came in…</div>'
+      : B.err ? '<div class="note">' + esc(B.err) + ' <button type="button" class="lsb" data-dbrief="retry">Try again</button></div>'
+      : B.lines && B.lines.length ? '<ul class="blines">' + B.lines.map((x, i) => '<li>' + (x.ids.length ? '<button type="button" class="bline" data-dbline="' + i + '">' + esc(x.text) + '<span class="bn">' + x.ids.length + '</span></button>' : '<span>' + esc(x.text) + '</span>') + '</li>').join("") + '</ul>'
+      : '<div class="note">' + n + ' new thread' + (n === 1 ? "" : "s") + '.</div>';
+    return '<section class="brief" aria-label="Since you were last here"><div class="lhead"><h3>Since you were last here</h3><span class="lc">' + esc(when) + ' · ' + n + ' new</span><span class="lx"><button type="button" class="lsb" data-dbrief="hide" title="Hide until your next visit">Dismiss</button></span></div>' + body + '</section>';
+  }
+  // A briefing line opens its threads as a lane of their own, like a search.
+  function openBriefLine(i) {
+    const x = state.brief.lines && state.brief.lines[i]; if (!x || !x.ids.length) return;
+    const ts = x.ids.map((id) => state.threads.find((t) => t.id === id)).filter(Boolean);
+    if (ts.length === 1) { openFromLane(ts[0].id, laneOfId(ts[0].id) || "search"); return; }
+    state.dashSearch = { q: x.text, title: x.text, threads: ts, loading: false }; renderDash();
+    const el = $("lane-search"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function laneOfId(id) { const L = dashLanes(); return ["reply", "later", "read", "clear"].find((k) => L[k].some((t) => t.id === id)) || ""; }
 
   // ---------- route: send this thread to the right systems ----------
   // Built-in actions: task, contact, snooze, remind. CONFIG.actions adds any connector tool:
@@ -5813,6 +5993,7 @@ body.dash.dash-home .deskhead { display: none; }
     if (k === "tools") return;
     setTab(k);
     if (k === "today" && DASH) { dashHome(); return; }
+    if (k === "search" && DASH) { if (state.selectedId || state.mode === "drafts") dashHome(); setTab("today"); window.scrollTo(0, 0); $("q").focus(); return; }
     if (k === "today") { state.selectedId = null; state.thread = null; document.body.classList.remove("thread-open"); $("acts").hidden = true; compose.hidden = true; showSide(false); app.dataset.view = "thread"; renderToday(); return; }
     clickChip(k === "waiting" ? "waiting" : "inbox"); app.dataset.view = "list";
   });
@@ -6008,7 +6189,7 @@ body.dash.dash-home .deskhead { display: none; }
       if (missing.length) toast("Not connected: " + esc(missing.join(", ")) + ". Add or reconnect in claude.ai Settings → Connectors. Reading mail still works.", "err", 9000);
     } catch (e) { /* first real call reports precisely */ }
     setStatus("connected", "live");
-    loadThreads(false); renderToday();
+    startSync(); loadThreads(false); renderToday();
     wakeDue().then((r) => { if (r.woke || r.due) { toast((r.woke ? r.woke + " snoozed thread" + (r.woke === 1 ? "" : "s") + " came back" : "") + (r.woke && r.due ? ", and " : "") + (r.due ? r.due + " reminder" + (r.due === 1 ? "" : "s") + ": still no reply" : "") + ".", "ok", 8000); loadThreads(false); } }).catch(() => {});
     if (voiceSrc() && featOn("voice")) {
       const at = +(ls.get("cm.voiceSrcAt") || 0);

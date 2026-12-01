@@ -37,6 +37,7 @@ module.exports = function fake() {
     if (/^in:sent to:/.test(q)) return { threads: [summ('s3')] };
     if (/^in:sent/.test(q)) return { threads: ['w1', 's1'].map(summ) };
     if (/^label:/.test(q)) return {};
+    if (/label:"?[A-Za-z]+\/Sorted\//.test(q)) { const m = q.match(/Sorted\/(\w+)/); return { threads: ((window.__sortLabels || {})[m[1]] || []).map((id) => ({ id })) }; }
     if (/unsubscribe/i.test(q)) return { threads: ['t5', 't4', 't7'].map(summ) };
     if (/note to self/i.test(q)) return { threads: [summ('n1')] };
     if (/venue|walkthrough/i.test(q)) return { threads: [summ('t2')] };
@@ -244,6 +245,11 @@ module.exports = function fake() {
     const p = String(prompt);
     if (p.includes('This is a follow-up.')) return t('Hi Jordan,\n\nFloating this back up: could the March meetup use the big room? About 60 people, and we\'ll handle cleanup. A yes or no by Friday helps us plan.\n\nAlex');
     if (p.includes('Check the reply against the thread')) return t({ ok: false, issues: [{ severity: 'medium', note: 'You promised the deck on the last call; the reply doesn\'t attach or mention it.' }], revised: 'Hi Dana,\n\nYes to gold. I\'ll send the deck and terms today. Does Tuesday at 10 or Wednesday at 2 work for a call?\n\nAlex' });
+    if (p.includes('You brief')) { window.__briefAsks = (window.__briefAsks || 0) + 1; return t([
+      { text: 'Dana Ruiz wants to lock the gold sponsorship by Friday and set a call', ids: ['t1'] },
+      { text: 'Priya Shah invited you on the Northwind podcast in December', ids: ['t3'] },
+      { text: 'Lee Park needs a time for the venue walkthrough', ids: ['t2'] },
+      { text: 'Three receipts and a newsletter, nothing to do', ids: ['t4', 't7', 't8', 't5'] }]); }
     if (p.includes('You triage their inbox')) return t([
       { id: 't1', priority: 'reply', why: 'sponsor waiting on a date', next: { do: 'reply', intent: 'yes', hint: 'Yes to gold by Friday; offer Tuesday or Wednesday for a call' } },
       { id: 't2', priority: 'reply', why: 'venue needs a time', next: { do: 'route', route: 'handoff' } },
@@ -283,5 +289,15 @@ module.exports = function fake() {
     if (p.includes('open 30-minute times')) return t('Hi Dana,\n\nYes to gold. I\'m free Tuesday at 10:00 or Wednesday at 2:30 for a call. Either work?\n\nAlex');
     return t('Hi Dana,\n\nYes to gold. Does Tuesday at 10 or Wednesday at 2 work for a call next week?\n\nAlex');
   };
-  window.claude = { use: async (n) => (n === 'mcp' ? mcp : n === 'sample' ? sample : null) };
+  // A small in-memory stand-in for the artifact database and the viewer, for the dashboard's sync. window.__dbSeed
+  // ({ path: body }) fills it before the page asks; window.__noDb leaves both out, as a view without them would.
+  const dbDocs = new Map(Object.entries(window.__dbSeed || {})); const dbSubs = [];
+  const snapOf = (path) => { const b = dbDocs.get(path); return { id: path.split('/').pop(), exists: !!b, data: () => b, metadata: { fromCache: false, hasPendingWrites: false } }; };
+  const colSnap = (col) => { const docs = [...dbDocs.keys()].filter((k) => k.slice(0, k.lastIndexOf('/')) === col).map(snapOf); return { docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: { fromCache: false, hasPendingWrites: false } }; };
+  const dbTell = (path) => dbSubs.forEach((x) => { if (path.slice(0, path.lastIndexOf('/')) === x.col) setTimeout(() => x.next(colSnap(x.col)), 30); });
+  const docRef = (path) => ({ id: path.split('/').pop(), path, get: async () => snapOf(path), set: async (b) => { (window.__dbWrites = window.__dbWrites || []).push(path); dbDocs.set(path, JSON.parse(JSON.stringify(b))); dbTell(path); }, update: async (b) => { dbDocs.set(path, Object.assign({}, dbDocs.get(path), b)); dbTell(path); }, delete: async () => { dbDocs.delete(path); dbTell(path); } });
+  const db = { doc: docRef, collection: (col) => ({ path: col, doc: (id) => docRef(col + '/' + id), onSnapshot: (next) => { const x = { col, next }; dbSubs.push(x); setTimeout(() => next(colSnap(col)), 50); return () => {}; } }) };
+  window.__db = dbDocs;
+  const user = { id: async () => 'viewer-demo', isOwner: async () => true, canEdit: async () => true, can: async () => true };
+  window.claude = { use: async (n) => (n === 'mcp' ? mcp : n === 'sample' ? sample : n === 'db' && !window.__noDb ? db : n === 'user' && !window.__noDb ? user : null) };
 };

@@ -91,7 +91,8 @@ const scenes = [
   ['dashboard-thread', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.click('.lrow[data-lane="reply"][data-lopen="t1"]'); await pg.waitForTimeout(3200); }, { dashboard: true }],
   ['dashboard-search', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.fill('#q', 'from:dana'); await pg.press('#q', 'Enter'); await pg.waitForTimeout(1600); }, { dashboard: true }],
   ['dashboard-drafts', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.click('#lane-reply [data-nx="go"][data-id="t1"]'); await pg.waitForTimeout(3200); await pg.click('#lane-drafts [data-dcheckall]'); await pg.waitForTimeout(4000); await pg.click('#lane-clear [data-dtick="t4"]'); await pg.waitForTimeout(300); }, { dashboard: true }],
-  ['phone-dashboard', PHONE, async (pg) => { await pg.waitForTimeout(2600); }, { dashboard: true }],
+  ['dashboard-brief', DESK, async (pg) => { await pg.waitForTimeout(3400); }, { dashboard: true, pre: 'window.__dbSeed = { "data/users/viewer-demo/visit": { last: Date.now() - 6 * 3600e3 } };' }],
+  ['phone-dashboard', PHONE, async (pg) => { await pg.waitForTimeout(3400); }, { dashboard: true, pre: 'window.__dbSeed = { "data/users/viewer-demo/visit": { last: Date.now() - 6 * 3600e3 } };' }],
   ['phone-inbox', PHONE, async (pg) => { await pg.waitForTimeout(400); }],
   ['phone-today', PHONE, async (pg) => { await pg.tap('#tabbar [data-tab="today"]'); await pg.waitForTimeout(800); }],
   ['phone-thread', PHONE, async (pg) => { await pg.tap('.thread[data-id="t1"]'); await pg.waitForTimeout(3000); await clearToasts(pg); }],
@@ -110,6 +111,7 @@ const scenes = [
     const ctx = await b.newContext(device); await pdfRoute(ctx); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', (e) => errs.push(e.message));
     try {
+      if (sopts && sopts.pre) await pg.addInitScript(sopts.pre);
       await pg.addInitScript(fake); await pg.goto('file://' + (sopts && sopts.accounts ? pageAccounts : sopts && sopts.dashboard ? pageDash : page)); await pg.waitForTimeout(1600); await clearToasts(pg);
       const r = await steps(pg);
       if (r !== 'keep-toasts') await clearToasts(pg);

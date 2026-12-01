@@ -134,6 +134,7 @@ Load the `artifact-capabilities` and `artifact-design` skills if they are listed
 Declare capabilities from CONFIG, and only what's used:
 - `sample: {}`. This is always declared; it's how Claude drafts.
 - `downloads: true`. Always declared; it lets **Save** on an attachment offer the file (the viewer confirms every save).
+- `db: {}` and `user: {}` when `layout` is `"dashboard"` (or `syncTriage` is true), unless `syncTriage` is false. The dashboard keeps its sort and the last visit under the viewer's private `data/users/<id>/` path; the default rules are right, so declare no `rules`.
 - `mcp.servers`. Each entry needs a non-empty `tools` list. Use the connector's exact display name as `server`.
 
 | When | Server | Tools |
