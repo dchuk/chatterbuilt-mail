@@ -622,6 +622,7 @@ body.drafts-mode #triageBtn { visibility: hidden; }
 /* Dashboard layout (CONFIG.layout: "dashboard"): no thread list. The desk shows lanes of work when no thread is open,
    and a thread opened from a lane gets a bar to step through that lane and get back. Search sits in the header. */
 body:not(.dash) .dash-only { display: none !important; }
+body.draft-only #sendBtn, body.draft-only #dSend, body.draft-only #tabCopy, body.draft-only #remindChk, body.draft-only label:has(> #remindChk), body.draft-only #thenRow { display: none !important; }
 body.dash .rail, body.dash .listtog, body.dash #railSplit, body.dash #triageBtn, body.dash .back { display: none !important; }
 body.dash .main, body.dash .main.has-side { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1180px) { body.dash .main.has-side { grid-template-columns: minmax(0, 1fr) var(--side-w, minmax(260px, 320px)); } body.dash .main.has-side.side-min { grid-template-columns: minmax(0, 1fr) 38px; } }
@@ -691,6 +692,54 @@ body.dash.dash-home .deskhead { display: none; }
 .bline { cursor: pointer; }
 .bline:hover { background: var(--hover); }
 .bline .bn { margin-left: auto; font-size: 11.5px; font-weight: 650; color: var(--accent); font-variant-numeric: tabular-nums; }
+/* Mode switch, progress, and the Triage and Sweep screens */
+.modebar { display: flex; align-items: center; gap: 10px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: rgba(15, 23, 42, 0.06); }
+.seg button { border: 0; background: transparent; border-radius: 6px; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: #ffffff; color: var(--fg); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+.seg .mn { color: var(--faint); font-weight: 600; margin-left: 2px; }
+.prog { display: flex; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; }
+.prog .pbar { width: 160px; height: 6px; border-radius: 3px; background: var(--line-2); overflow: hidden; }
+.prog .pbar span { display: block; height: 100%; background: var(--accent); }
+body.dash #paletteBtn, body.dash .taskdrop, body.dash .brand h1 a .gh { display: none !important; }
+body.dash header.bar .search { flex: 1 1 220px; max-width: 360px; }
+.tgrid { display: grid; grid-template-columns: 240px minmax(0, 1fr) 260px; gap: 28px; padding: 24px 24px 32px; align-items: start; }
+.tgrid.sweepg { grid-template-columns: 240px minmax(0, 1fr); }
+.tgrid.sweepg .tmid { display: flex; flex-direction: column; gap: 14px; }
+.tleft, .tright { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bign { font-size: 48px; font-weight: 750; letter-spacing: -0.03em; line-height: 1; }
+.bklist { display: flex; flex-direction: column; gap: 12px; margin: 10px 0 4px; }
+.bkh { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; }
+.bk.clear .bkh { color: var(--muted); font-weight: 500; }
+.bkn { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+.bkbar { height: 5px; border-radius: 3px; background: var(--line-2); overflow: hidden; margin-top: 5px; }
+.bkbar span { display: block; height: 100%; background: var(--accent); }
+.bkbar .bk-waiting { background: #f59e0b; } .bkbar .bk-skim { background: #93c5fd; } .bkbar .bk-sweep { background: #94a3b8; }
+.tstack { position: relative; padding-top: 12px; }
+.tstack::before { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 24px; border: 1px solid var(--line-2); border-radius: 10px; background: #ffffff; }
+.tcard { position: relative; border: 1px solid var(--line-2); border-radius: 10px; background: #ffffff; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07); }
+.tcard.tdone { padding: 28px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.tcard.tdone h3 { margin: 0; font-size: 20px; }
+.tchead { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tchead .tcpos { margin-left: auto; }
+.tcmain { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+.tcmain h3 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.015em; }
+.tcq { margin: 0; padding: 12px 14px; border-radius: 8px; background: rgba(15, 23, 42, 0.04); font-size: 14px; line-height: 1.55; color: var(--fg); white-space: pre-wrap; }
+.tclbl { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.tcbody { width: 100%; min-height: 150px; padding: 14px 16px; border: 1px solid rgba(37, 99, 235, 0.25); border-radius: 8px; background: #f8fbff; font: inherit; font-size: 14.5px; line-height: 1.6; resize: vertical; field-sizing: content; }
+.tcbody.tcwait { min-height: 0; color: var(--muted); }
+.tcacts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.tcacts .btn { padding: 8px 14px; }
+.tcacts .btn.primary { background: var(--fg); border-color: var(--fg); color: #ffffff; }
+.tcacts .kbd { margin-left: 4px; background: rgba(15, 23, 42, 0.06); border-color: transparent; color: inherit; }
+.tcacts .btn.primary .kbd { background: rgba(255, 255, 255, 0.18); }
+.tcacts .tcskip { margin-left: auto; }
+.upn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: #ffffff; font: inherit; font-size: 13px; cursor: pointer; }
+.upn:hover { border-color: var(--accent); }
+.upn .warnt { color: var(--warm); }
+.upn.sweepnote { border-style: dashed; background: transparent; cursor: default; gap: 6px; }
+@media (max-width: 1180px) { .tgrid { grid-template-columns: 220px minmax(0, 1fr); } .tright { display: none; } }
+@media (max-width: 860px) { .tgrid, .tgrid.sweepg { grid-template-columns: minmax(0, 1fr); padding: 14px 12px 90px; } .tleft { display: none; } .modebar .tabhint, .prog .pbar { display: none; } body.dash header.bar .modebar { order: 6; } }
 .lfoot.lold { border-bottom: 1px solid var(--line); background: rgba(15, 23, 42, 0.03); }
 .lfoot { padding: 6px 12px 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
 .lempty { padding: 0 12px 10px; font-size: 12.5px; color: var(--muted); }
@@ -1075,6 +1124,7 @@ body.dash.dash-home .deskhead { display: none; }
                               //   (Reply, Drafts ready, Later, Waiting, Worth reading, Clear out); threads open one at a time from a lane
     // syncTriage: with the dashboard, the sort and your last visit are kept in the artifact's database (your private path),
                               //   shared by your devices; false keeps them per browser. Needs the db and user capabilities.
+    // draftOnly: with the dashboard, the page never sends (replies, nudges and unsubscribes go to Gmail Drafts); false allows sending.
     repoUrl: "https://github.com/mrhinkle/chatterbuilt-mail",
     supportUrl: "https://github.com/mrhinkle/chatterbuilt-mail/issues"
   };
@@ -1084,7 +1134,11 @@ body.dash.dash-home .deskhead { display: none; }
   const TRIAGE_BATCH = Math.max(5, Math.min(50, +CONFIG.triageBatch || 25));
   const aiLabel = () => (state.model === "claude" ? "Claude" : "OpenRouter");
   const OWNER = CONFIG.ownerName || "the user";
-  const DASH = CONFIG.layout === "dashboard"; // lanes of work as the home screen; see renderDash
+  const DASH = CONFIG.layout === "dashboard"; // Briefing, Triage and Sweep as the home screen; see renderDash
+  // Drafts only (on with the dashboard): nothing is ever sent from the page. Replies, nudges and unsubscribe emails
+  // are saved as Gmail drafts, and you send them from Gmail. call() refuses every sending tool, whatever asks.
+  const DRAFT_ONLY = CONFIG.draftOnly === undefined ? DASH : !!CONFIG.draftOnly;
+  const SEND_TOOLS = new Set(["send_message", "reply", "forward"]);
   // Gmail through Composio, with one or more accounts (see CONFIG.gmail). acctIdx is the account on screen; -1 is
   // All inboxes, which merges the accounts you've left on, newest first, and sends each action to the thread's own account.
   const GX = CONFIG.gmail && CONFIG.gmail.via === "composio" && Array.isArray(CONFIG.gmail.accounts) && CONFIG.gmail.accounts.some((a) => a && a.id) ? Object.assign({}, CONFIG.gmail, { accounts: CONFIG.gmail.accounts.filter((a) => a && a.id) }) : null;
@@ -1206,6 +1260,7 @@ body.dash.dash-home .deskhead { display: none; }
           snap.docs.forEach((d) => {
             const b = d.data() || {};
             if (d.id === "visit") { visitMerge(b.last); return; }
+            if (d.id === "today") { if (doneMerge(b)) changed = true; return; }
             if (!/^tri-\d+$/.test(d.id)) return;
             if (syncMerge(b.t)) changed = true;
             if (!d.metadata.hasPendingWrites) S.written[d.id] = JSON.stringify(b.t || {});
@@ -1437,6 +1492,7 @@ body.dash.dash-home .deskhead { display: none; }
       case "cancelled": return "";
       case "upstream_error": return s + " couldn't finish that just now. If claude.ai asked you to allow " + s + ", allow it, then try again. Otherwise wait a moment and try again.";
       case "rate_limited": return "Too many " + s + " calls at once. Wait a few seconds and try again.";
+      case "draft_only": return "This copy only writes drafts. Nothing was sent; send it from Gmail.";
       case "server_not_found": return s + " is no longer available for this account. Reconnect it in claude.ai Settings → Connectors.";
       case "bad_request": return "The page sent " + s + " a request it couldn't use. Type chatterbuilt-mail-feedback in Claude to report it.";
       default: return s + " call failed (" + (code || "unknown") + "). " + (e && e.message ? e.message.slice(0, 160) : "");
@@ -1445,6 +1501,7 @@ body.dash.dash-home .deskhead { display: none; }
   async function call(server, tool, input, opts) {
     if (!state.mcp) throw { code: "not_granted", message: "mcp unavailable" };
     if (state.readOnly && MUTATING.has(tool)) throw { code: "read_only", server: server, message: "read-only mode" };
+    if (DRAFT_ONLY && server === GMAIL && SEND_TOOLS.has(tool)) throw { code: "draft_only", server: server, message: "this copy only writes drafts" };
     if (GX && server === GMAIL) return gmailComposio(tool, input || {}, opts);
     // Reads get one retry when the runtime marks the failure retryable: a short outage, or a call that ran while
     // claude.ai's "allow this connector" prompt was still open. Writes never retry: a failure isn't proof they didn't run.
@@ -2477,6 +2534,7 @@ body.dash.dash-home .deskhead { display: none; }
       try {
         const who = senderOf(t.id);
         await threadOp(t.id, add, remove); ops.push({ threadId: t.id, add: add, remove: remove });
+        if (pri === "dash") markDone(t.id, kind === "clear" ? "sweep" : "skim");
         if (st) { if (mv) filed++; if (!st.prop || st.prop.source !== "rule") recordAction(who, st.op, st.label, 0.5); }
         else if (kind === "clear") { if (mv) filed++; recordAction(who, mv ? "move" : "archive", mv ? { labelId: n.labelId, name: n.labelName } : null, 0.5); }
       } catch (e) { err = e; break; }
@@ -2692,6 +2750,7 @@ body.dash.dash-home .deskhead { display: none; }
       if (state.from && !state.from.isPrimary) { note("A draft can't be saved from an alias here, only sent. Send it, or pick " + ((fromOpts || []).find((o) => o.acct === state.from.acct && o.isPrimary) || { email: "the account's own address" }).email + " to save a draft.", "err"); return; }
       const p = state.from ? await call(GMAIL, "create_draft", Object.assign(fromRecipients(last), { subject: subj, body: body, includeSignature: featOn("signature") && sigOn(), acct: state.from.acct }), { cache: false }) : await call(GMAIL, "create_draft", Object.assign({ replyToMessageId: last.id, to: to, subject: subj, body: body, includeSignature: featOn("signature") && sigOn() }, rcptExtras(last), state.attachments.length ? { attachments: attPayload() } : {}), { cache: false });
       recordDraftOutcome(state.selectedId, body, to[0]);
+      if (DASH) { markDone(state.selectedId); draftsAt = 0; loadDraftsMap(true); toast("Saved to Gmail Drafts. Nothing was sent." + (p && p.viewUrl ? ' <a class="btn sm" href="' + esc(p.viewUrl) + '" target="_blank" rel="noopener">Open in Gmail</a>' : ""), "ok", 7000); clearDesk("Draft saved"); return; }
       note("Saved to Gmail drafts.", "ok");
       if (p && p.viewUrl) { const a = document.createElement("a"); a.href = p.viewUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open draft"; $("composeNote").append(" ", a); }
     } catch (e) { note(mcpCopy(e, GMAIL), "err"); }
@@ -2973,6 +3032,14 @@ body.dash.dash-home .deskhead { display: none; }
   }
   async function sendUnsub() {
     const info = unsubInfo; if (!info || !info.mailto) return; const archive = $("unsubArchive").checked; closePop();
+    if (DRAFT_ONLY) {
+      // Drafts only: the unsubscribe email waits in Gmail Drafts for you to send.
+      toast('<span class="spin"></span>Saving the unsubscribe email as a draft…', "", 20000);
+      try { const p = await call(GMAIL, "create_draft", { to: [info.mailto.to], subject: info.mailto.subject, body: info.mailto.body }, { cache: false }); toast("Saved an unsubscribe email to <strong>" + esc(info.mailto.to) + "</strong> in Gmail Drafts. Send it from there." + (p && p.viewUrl ? ' <a class="btn sm" href="' + esc(p.viewUrl) + '" target="_blank" rel="noopener">Open in Gmail</a>' : ""), "ok", 9000); draftsAt = 0; }
+      catch (e) { toast(esc(mcpCopy(e, GMAIL)), "err", 9000); return; }
+      if (archive) { try { await archiveById(info.threadId); } catch (e) { toast(esc(mcpCopy(e, GMAIL)), "err", 6000); } }
+      return;
+    }
     toast('<span class="spin"></span>Sending unsubscribe request…', "", 20000);
     try {
       await call(GMAIL, "send_message", { to: [info.mailto.to], subject: info.mailto.subject, body: info.mailto.body }, { cache: false });
@@ -2995,7 +3062,7 @@ body.dash.dash-home .deskhead { display: none; }
       archiveById(info.threadId).then(() => toast("Archived" + (withRule ? ", and added a rule for " + esc(info.sender) + ". Its matches wait in Review." : ".") + undoBtn(), "ok", 6000)).catch((e) => toast(esc(mcpCopy(e, GMAIL)), "err", 6000));
       return;
     }
-    if (ev.target.closest("#unsubMailBtn") && unsubInfo && unsubInfo.mailto) { $("unsubConfirmText").textContent = "Send an unsubscribe email to " + unsubInfo.mailto.to + " from your account?"; $("unsubConfirm").hidden = false; }
+    if (ev.target.closest("#unsubMailBtn") && unsubInfo && unsubInfo.mailto) { $("unsubConfirmText").textContent = DRAFT_ONLY ? "Save an unsubscribe email to " + unsubInfo.mailto.to + " in Gmail Drafts, for you to send?" : "Send an unsubscribe email to " + unsubInfo.mailto.to + " from your account?"; $("unsubConfirm").hidden = false; }
   });
   $("unsubYes").addEventListener("click", sendUnsub);
   $("unsubNo").addEventListener("click", () => { $("unsubConfirm").hidden = true; });
@@ -4662,6 +4729,7 @@ body.dash.dash-home .deskhead { display: none; }
       reading.innerHTML = '<div class="dashw">' + list.innerHTML + '</div>'; return;
     }
     loadDashWaiting(false);
+    if (state.dmode === "triage") { renderTriage(); renderModeBar(); return; }
     const L = dashLanes(); const lanes = LANES(); const tri = featOn("triage");
     const busy = $("triageBtn").disabled; const unsorted = L.unsorted.length;
     const sortBox = !tri ? '<div class="dsort">Triage is off, so nothing is sorted into lanes. Turn it on in Settings → Skills.</div>'
@@ -4679,6 +4747,7 @@ body.dash.dash-home .deskhead { display: none; }
         : k === "drafts" && L.drafts.length ? (state.dashChkRun ? '<span class="note">Checking ' + state.dashChkRun.done + ' of ' + state.dashChkRun.n + '…</span>' : '<button type="button" class="lsb" data-dcheckall="1" title="Claude reads each draft against the message it answers and your rules, and notes anything to fix. Nothing is changed.">Check all</button>') + '<button type="button" class="lsb" data-today="drafts">Review one at a time</button>' : "";
       const empty = k === "waiting" && state.dashWait.err ? state.dashWait.err : k === "waiting" && !state.dashWait.at ? "Checking sent mail…" : k === "drafts" && !state.draftsAll ? (state.draftsErr ? "Couldn't check Gmail Drafts. Refresh to try again." : "Checking Gmail Drafts…") : x[2];
       return laneCard(k, x[1], items, empty, extra); };
+    if (state.dmode === "sweep") { renderSweepInterim(L, lc); renderModeBar(); return; }
     const show = (k) => (k === "drafts" ? featOn("drafts") : k === "waiting" ? featOn("waiting") : tri);
     const left = ["reply", "drafts", "later"].filter(show), right = ["waiting", "read", "clear"].filter(show);
     const newIn = (k) => (["reply", "later", "read", "clear"].includes(k) ? (L[k] || []).filter(isNewT).length : 0);
@@ -4691,7 +4760,7 @@ body.dash.dash-home .deskhead { display: none; }
       + '<nav class="dstrip" aria-label="Lanes">' + strip + '</nav>' + briefCard() + sortBox + search
       + '<div class="dgrid"><div class="dcol">' + left.map(lc).join("") + '</div><div class="dcol">' + right.map(lc).join("") + '</div></div></div>';
     reading.scrollTop = keep;
-    maybeBrief();
+    renderModeBar(); maybeBrief();
   }
   async function loadDashWaiting(force) {
     const W = state.dashWait;
@@ -4746,30 +4815,42 @@ body.dash.dash-home .deskhead { display: none; }
   }
   // A reply step pressed on the dashboard: Claude writes the reply in your voice and it goes into Gmail as a draft on
   // the thread. Nothing is sent, and you stay on the dashboard; the thread moves to Drafts ready. Undo deletes the draft.
+  // Claude writes a reply (or a nudge) in your voice for a thread. Nothing is saved: see saveReplyDraft.
+  async function writeReply(id, intent, hint) {
+    const full = await fetchThread(id); const last = lastMessage(full);
+    if (!last) throw { code: "tool_error", message: "the thread came back empty" };
+    const own = isOwn(last); const to = own ? counterpart(last) : [emailOf(last.sender)];
+    if (!to.length) throw { code: "tool_error", message: "there's no one to reply to on this thread" };
+    const ctx = await draftContext(Object.assign({}, full, { _id: id }));
+    const body = String(await ask(voicePrompt(), "What the reply should do: " + (INTENTS[intent] || "Write the reply this thread needs.") + (hint ? " Specifically: " + hint : "") + ctx.text + "\n\nThe thread (newest message last):\n\n" + threadText(full, 14000), { max_tokens: 4000 }) || "").trim();
+    if (!body) throw { code: "tool_error", message: "the draft came back empty" };
+    return { full: full, last: last, own: own, to: to, subj: /^re:/i.test(last.subject || "") ? last.subject : "Re: " + (last.subject || ""), body: body };
+  }
+  // Saves a reply into Gmail as a draft on the thread. One write, never retried: if it failed partway the draft may
+  // still be there. reviewed: you read it first (Triage), so the draft counts as checked and the thread as done.
+  async function saveReplyDraft(id, r, body, reviewed) {
+    const p = await call(GMAIL, "create_draft", { replyToMessageId: r.last.id, to: r.to, subject: r.subj, body: body, includeSignature: featOn("signature") && sigOn() }, { cache: false });
+    const did = (p && (p.id || (p.draft && p.draft.id))) || "";
+    if (reviewed) markDone(id);
+    const tri = state.triage[id]; if (tri && tri.next && tri.next.do === "reply") { tri.next = null; saveTriage(); }
+    const now = new Date().toISOString();
+    const d = { id: did, threadId: id, date: now, toRecipients: r.to, viewUrl: (p && p.viewUrl) || "", _meta: { subject: r.subj, snippet: body.replace(/\s+/g, " ").slice(0, 160), to: r.to, date: now } };
+    if (GX && did && gxOwner["d:" + did]) d.acct = gxOwner["d:" + did];
+    if (did) { if (reviewed) setDChecked(did, true); state.draftMap[id] = d; state.draftsAll = [d].concat((state.draftsAll || []).filter((x) => x.id !== did)); state.undo.push({ label: "the draft", ops: [], draft: d }); if (state.undo.length > 20) state.undo.shift(); }
+    draftsAt = 0; setTimeout(() => loadDraftsMap(true), 5000);
+    toast("Saved " + (r.own ? "a follow-up to " + esc((r.last.toRecipients || []).filter((x) => !isMe(x)).map(nameOf).join(", ") || r.to.join(", ")) : "a reply to " + esc(nameOf(r.last.sender))) + " in Gmail Drafts. Nothing was sent." + (d.viewUrl ? ' <a class="btn sm" href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener">Open in Gmail</a>' : "") + (did ? undoBtn() : ""), "ok", 9000);
+    return d;
+  }
+  // A reply step pressed on a row: Claude writes the reply in your voice and it goes into Gmail as a draft on the
+  // thread. Nothing is sent, and you stay where you are; the thread moves to the drafts. Undo deletes the draft.
   async function dashDraft(id, intent, hint) {
     if (state.readOnly) { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
     if (state.dashBusy[id]) return;
-    state.dashBusy[id] = "Drafting…"; renderTodaySoon(); let stage = GMAIL;
+    state.dashBusy[id] = "Drafting…"; renderTodaySoon(); let stage = aiLabel();
     try {
-      const full = await fetchThread(id); const last = lastMessage(full);
-      if (!last) throw { code: "tool_error", message: "the thread came back empty" };
-      const own = isOwn(last); const to = own ? counterpart(last) : [emailOf(last.sender)];
-      if (!to.length) throw { code: "tool_error", message: "there's no one to reply to on this thread" };
-      stage = aiLabel(); const ctx = await draftContext(Object.assign({}, full, { _id: id }));
-      const body = String(await ask(voicePrompt(), "What the reply should do: " + (INTENTS[intent] || "Write the reply this thread needs.") + (hint ? " Specifically: " + hint : "") + ctx.text + "\n\nThe thread (newest message last):\n\n" + threadText(full, 14000), { max_tokens: 4000 }) || "").trim();
-      if (!body) throw { code: "tool_error", message: "the draft came back empty" };
+      const r = await writeReply(id, intent, hint);
       stage = GMAIL; state.dashBusy[id] = "Saving to Gmail…"; renderTodaySoon();
-      const subj = /^re:/i.test(last.subject || "") ? last.subject : "Re: " + (last.subject || "");
-      // One write, never retried: if it failed partway the draft may still be there.
-      const p = await call(GMAIL, "create_draft", { replyToMessageId: last.id, to: to, subject: subj, body: body, includeSignature: featOn("signature") && sigOn() }, { cache: false });
-      const did = (p && (p.id || (p.draft && p.draft.id))) || "";
-      const tri = state.triage[id]; if (tri && tri.next && tri.next.do === "reply") { tri.next = null; saveTriage(); }
-      const now = new Date().toISOString();
-      const d = { id: did, threadId: id, date: now, toRecipients: to, viewUrl: (p && p.viewUrl) || "", _meta: { subject: subj, snippet: body.replace(/\s+/g, " ").slice(0, 160), to: to, date: now } };
-      if (GX && did && gxOwner["d:" + did]) d.acct = gxOwner["d:" + did];
-      if (did) { state.draftMap[id] = d; state.draftsAll = [d].concat((state.draftsAll || []).filter((x) => x.id !== did)); state.undo.push({ label: "the draft", ops: [], draft: d }); if (state.undo.length > 20) state.undo.shift(); }
-      draftsAt = 0; setTimeout(() => loadDraftsMap(true), 5000);
-      toast("Drafted " + (own ? "a follow-up to " + esc((last.toRecipients || []).filter((x) => !isMe(x)).map(nameOf).join(", ") || to.join(", ")) : "a reply to " + esc(nameOf(last.sender))) + " in Gmail. Nothing was sent." + (d.viewUrl ? ' <a class="btn sm" href="' + esc(d.viewUrl) + '" target="_blank" rel="noopener">Open in Gmail</a>' : "") + (did ? undoBtn() : ""), "ok", 9000);
+      await saveReplyDraft(id, r, r.body, false);
     } catch (e) {
       const amb = stage === GMAIL && e && (e.code === "server_unavailable" || e.code === "upstream_error");
       toast(esc(mcpCopy(e, stage) || "Stopped.") + (amb ? " Check Gmail Drafts before trying again." : ""), "err", 9000);
@@ -4780,7 +4861,7 @@ body.dash.dash-home .deskhead { display: none; }
     const t = state.threads.find((x) => x.id === id); const st = t && clearStep(t); if (!st || !st.prop) return;
     if (state.readOnly) { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
     try {
-      await threadOp(id, st.add, st.remove); pushUndo(opLabel(st.prop).toLowerCase(), [{ threadId: id, add: st.add, remove: st.remove }]);
+      await threadOp(id, st.add, st.remove); markDone(id, "sweep"); pushUndo(opLabel(st.prop).toLowerCase(), [{ threadId: id, add: st.add, remove: st.remove }]);
       if (st.prop.source !== "rule") recordAction({ addr: st.prop.fromEmail, name: st.prop.from, subject: st.prop.subject }, st.op, st.label);
       dropProposals([id]); if (st.remove.includes("INBOX")) state.threads = state.threads.filter((x) => x.id !== id);
       try { await invalGmail(); } catch {}
@@ -4836,6 +4917,10 @@ body.dash.dash-home .deskhead { display: none; }
       const dp = ev.target.closest("[data-dprop]"); if (dp) { ev.stopPropagation(); applyDashProp(dp.dataset.dprop); return; }
       const dx = ev.target.closest("[data-dpropx]"); if (dx) { ev.stopPropagation(); const pr = dashProp(dx.dataset.dpropx); if (pr) { recordRejects([pr]); dropProposals([pr.threadId]); renderDash(); toast("Dismissed. Nothing was changed.", "", 3000); } return; }
       if (ev.target.closest("[data-dcheckall]")) { checkAllDrafts(); return; }
+      const tc = ev.target.closest("[data-tc]"); if (tc) { ev.stopPropagation(); tcAct(tc.dataset.tc); return; }
+      const tsn = ev.target.closest("[data-tsnz]"); if (tsn) { ev.stopPropagation(); tcSnooze(tsn.dataset.tsnz); return; }
+      const tg = ev.target.closest("[data-tgo]"); if (tg) { state.tpos = tg.dataset.tgo; renderDash(); return; }
+      const sm = ev.target.closest("[data-setmode]"); if (sm) { setMode(sm.dataset.setmode); return; }
       const fo = ev.target.closest("[data-dfold]"); if (fo) { const k = fo.dataset.dfold; const L = dashLanes(); state.dashFold[k] = !laneFolded(k, k === "search" ? 0 : (L[k] || []).length); renderDash(); return; }
       const bf = ev.target.closest("[data-dbrief]"); if (bf) { if (bf.dataset.dbrief === "hide") { ls.set("cm.briefHidden", String(state.visit.since)); renderDash(); } else { state.brief.ids = ""; maybeBrief(); } return; }
       const bl = ev.target.closest("[data-dbline]"); if (bl) { openBriefLine(+bl.dataset.dbline); return; }
@@ -4852,6 +4937,223 @@ body.dash.dash-home .deskhead { display: none; }
       ev.preventDefault(); r.click();
     });
   }
+
+  // ---------- Buckets, progress and the three modes (Briefing, Triage, Sweep) ----------
+  // The lanes fold into four buckets: Needs you (Reply, drafts in Gmail not yet looked at, and Later or Do), Waiting,
+  // Skim (Worth reading) and Sweep (Clear out). "Left" is what's still to process in each; "done" counts what you
+  // handled today from the page (a draft saved or checked, archived, snoozed, cleared, marked read). Done today is
+  // kept in this browser and, with sync, in your private database path, so every device shows the same count.
+  const BUCKETS = [["needs", "Needs you"], ["waiting", "Waiting"], ["skim", "Skim"], ["sweep", "Sweep"]];
+  state.done = (() => { const o = lsJson("cm.done", null); return o && o.day === ymd(Date.now()) && o.ids ? o : { day: ymd(Date.now()), ids: {} }; })();
+  function todayDone() { if (state.done.day !== ymd(Date.now())) state.done = { day: ymd(Date.now()), ids: {} }; return state.done; }
+  function bucketLeft(L) {
+    L = L || dashLanes(); const ck = dChecked();
+    return {
+      needs: L.reply.length + L.later.length + L.drafts.filter((d) => !ck[d.id]).length,
+      waiting: L.waiting.filter((t) => !state.draftMap[t.id]).length,
+      skim: L.read.filter(isUnreadT).length,
+      sweep: L.clear.length
+    };
+  }
+  function bucketOfId(id) {
+    const L = dashLanes();
+    if (L.reply.concat(L.later).some((t) => t.id === id) || L.drafts.some((d) => d.id === id || d.threadId === id)) return "needs";
+    if (L.waiting.some((t) => t.id === id)) return "waiting";
+    if (L.read.some((t) => t.id === id)) return "skim";
+    if (L.clear.some((t) => t.id === id)) return "sweep";
+    return "";
+  }
+  // Call before the thread leaves its bucket (the bucket is worked out from where it is now).
+  function markDone(id, b) {
+    if (!DASH || !id) return; b = b || bucketOfId(id); if (!b) return;
+    const D = todayDone(); const l = D.ids[b] = D.ids[b] || [];
+    if (l.includes(id)) return; l.push(id); ls.set("cm.done", JSON.stringify(D)); doneSync();
+  }
+  let doneTimer = null;
+  function doneSync() {
+    const S = state.sync; if (!S || S.mode !== "db" || !S.ready) return;
+    clearTimeout(doneTimer); doneTimer = setTimeout(() => { S.db.collection("data/users/" + S.uid).doc("today").set(JSON.parse(JSON.stringify(todayDone()))).catch(() => {}); }, 1500);
+  }
+  function doneMerge(b) {
+    if (!b || b.day !== todayDone().day || !b.ids) return false; let ch = false; const D = todayDone();
+    Object.entries(b.ids).forEach(([k, ids]) => { const l = D.ids[k] = D.ids[k] || []; (ids || []).forEach((id) => { if (!l.includes(id)) { l.push(id); ch = true; } }); });
+    if (ch) ls.set("cm.done", JSON.stringify(D)); return ch;
+  }
+  function progress() {
+    const left = bucketLeft(); const D = todayDone(); const per = {}; let done = 0, rest = 0;
+    BUCKETS.forEach(([k]) => { const d = (D.ids[k] || []).length; per[k] = { left: left[k], done: d, total: d + left[k] }; done += d; rest += left[k]; });
+    return { per: per, done: done, left: rest, total: done + rest };
+  }
+  // The mode switch and the progress bar, in the header.
+  state.dmode = DASH ? (["briefing", "triage", "sweep"].includes(ls.get("cm.dmode")) ? ls.get("cm.dmode") : "briefing") : "";
+  function setMode(m) { state.dmode = m; ls.set("cm.dmode", m); if (state.selectedId || state.thread || state.mode === "drafts") dashHome(); else renderDash(); }
+  function renderModeBar() {
+    const bar = $("modeBar"); if (!bar) return;
+    const P = progress(); const tq = triageQueue().length;
+    bar.querySelectorAll("[data-mode]").forEach((b) => { const m = b.dataset.mode; b.setAttribute("aria-pressed", String(m === state.dmode)); const n = b.querySelector(".mn"); if (n) n.textContent = m === "triage" ? (tq || "") : m === "sweep" ? (P.per.skim.left + P.per.sweep.left || "") : ""; });
+    $("progDone").textContent = P.done + " of " + P.total; $("progLeft").textContent = P.left + " left to process";
+    $("progBar").style.width = (P.total ? Math.round(P.done / P.total * 100) : 0) + "%";
+  }
+  function bucketList(P) {
+    return '<div class="bklist">' + BUCKETS.map(([k, nm]) => { const b = P.per[k]; const all = !b.left && b.total; return '<div class="bk' + (all ? " clear" : "") + '"><div class="bkh"><span>' + (all ? "✓ " : "") + esc(nm) + '</span><span class="bkn">' + b.done + ' / ' + b.total + '</span></div><div class="bkbar"><span class="bk-' + k + '" style="width:' + (b.total ? Math.round(b.done / b.total * 100) : 0) + '%"></span></div></div>'; }).join("") + '</div>';
+  }
+  function sortNote() {
+    const L = dashLanes(); const busy = $("triageBtn").disabled;
+    if (busy) return '<div class="dsort"><span class="spin"></span>' + esc($("triageBtn").textContent.replace(/…$/, "")) + '…</div>';
+    if (!L.unsorted.length && !state.hasMore) return "";
+    return '<div class="dsort">' + (L.unsorted.length ? L.unsorted.length + " inbox thread" + (L.unsorted.length === 1 ? " isn't" : "s aren't") + " sorted yet." : "Older mail isn't sorted yet.") + ' <button type="button" class="lsb" data-dsort="1">Sort next ' + TRIAGE_MAX + '</button></div>';
+  }
+  // ---- Triage: one email at a time ----
+  // The queue: Needs you (replies, then drafts waiting in Gmail, then Later or Do), then Waiting. Each item is
+  // { kind: "reply" | "draft" | "later" | "nudge", id (thread or draft id), t (thread), d (draft) }.
+  state.tpos = null; state.pre = {}; state.tskip = [];
+  function triageQueue() {
+    if (!DASH || state.mode !== "normal") return [];
+    const L = dashLanes(); const ck = dChecked(); const q = [];
+    L.reply.forEach((t) => q.push({ kind: "reply", id: t.id, t: t }));
+    L.drafts.filter((d) => !ck[d.id]).forEach((d) => q.push({ kind: "draft", id: d.id, d: d, t: d.threadId ? state.threads.find((x) => x.id === d.threadId) : null }));
+    L.later.forEach((t) => q.push({ kind: "later", id: t.id, t: t }));
+    L.waiting.filter((t) => !state.draftMap[t.id]).forEach((t) => q.push({ kind: "nudge", id: t.id, t: t }));
+    // Skipped ones go to the back.
+    const sk = state.tskip.filter((id) => q.some((x) => x.id === id));
+    return q.filter((x) => !sk.includes(x.id)).concat(sk.map((id) => q.find((x) => x.id === id)));
+  }
+  function curItem(q) { q = q || triageQueue(); return q.find((x) => x.id === state.tpos) || q[0] || null; }
+  const itemBucket = (it) => (it.kind === "nudge" ? "waiting" : "needs");
+  // Drafting ahead: the current card and the next two get Claude's reply written in the background, two at a time.
+  async function prefetchDrafts() {
+    if (!DASH || state.dmode !== "triage" || state.readOnly) return;
+    const q = triageQueue(); const i = Math.max(0, q.indexOf(curItem(q)));
+    const want = q.slice(i, i + 3).filter((it) => (it.kind === "reply" || it.kind === "nudge") && !state.pre[it.id]);
+    const running = Object.values(state.pre).filter((p) => p.status === "busy").length;
+    for (const it of want.slice(0, Math.max(0, 2 - running))) {
+      const tri = state.triage[it.id] || {}; const n = tri.next || {};
+      const P = state.pre[it.id] = { status: "busy" };
+      writeReply(it.id, it.kind === "nudge" ? "nudge" : n.intent, it.kind === "nudge" ? "" : n.hint)
+        .then((r) => { Object.assign(P, { status: "ready", r: r, body: r.body }); })
+        .catch((e) => { Object.assign(P, { status: "err", err: mcpCopy(e, aiLabel()) || "Stopped." }); })
+        .finally(() => { if (state.dmode === "triage" && !state.selectedId) { const ta = $("tcBody"); if (!(ta && document.activeElement === ta)) renderDash(); } prefetchDrafts(); });
+    }
+  }
+  function cardActions(it) {
+    const k = (key) => '<span class="kbd">' + key + '</span>';
+    const save = it.kind === "draft" ? '<button type="button" class="btn primary" data-tc="ok" title="Mark this draft checked and go on. Send it from Gmail.">Looks good ' + k("S") + '</button>'
+      : it.kind === "later" ? '<button type="button" class="btn primary" data-tc="step" data-mut>' + esc(nextLabel((state.triage[it.id] || {}).next) || "Do it") + ' ' + k("S") + '</button>'
+      : '<button type="button" class="btn primary" data-tc="save" data-mut title="Save it to Gmail Drafts and go on. Nothing is sent.">Save draft ' + k("S") + '</button>';
+    return '<div class="tcacts">' + save
+      + '<button type="button" class="btn" data-tc="edit">Edit ' + k("E") + '</button>'
+      + (it.kind !== "draft" ? '<button type="button" class="btn" data-tc="snooze" data-mut>Snooze ' + k("H") + '</button>' : "")
+      + (it.kind === "reply" ? '<button type="button" class="btn" data-tc="notreply" title="Move it to Skim. Triage learns from it.">Not a reply ' + k("X") + '</button>' : "")
+      + (it.kind !== "draft" ? '<button type="button" class="btn" data-tc="done" data-mut title="Archive it. Undo puts it back.">Done ' + k("D") + '</button>' : "")
+      + '<button type="button" class="btn ghost tcskip" data-tc="skip">Skip ' + k("→") + '</button></div>';
+  }
+  function renderTriage() {
+    const q = triageQueue(); const it = curItem(q); state.tpos = it ? it.id : null;
+    const P = progress(); const L = dashLanes();
+    const left = '<aside class="tleft"><div class="note">' + esc(new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })) + '</div><div class="bign">' + P.left + '</div><div class="note">left to process</div>' + bucketList(P) + sortNote() + '</aside>';
+    let card;
+    if (!it) card = '<div class="tcard tdone"><h3>Nothing needs you right now.</h3><p class="note">Replies are drafted, drafts are checked and nobody is waiting on a nudge.</p>' + (P.per.skim.left + P.per.sweep.left ? '<button type="button" class="btn primary" data-setmode="sweep">Sweep ' + (P.per.skim.left + P.per.sweep.left) + ' low-stakes emails</button>' : "") + '</div>';
+    else {
+      const t = it.t; const m = t ? tMsg(t) : {}; const tri = state.triage[(t && t.id) || ""] || {};
+      const inB = q.filter((x) => itemBucket(x) === itemBucket(it)); const pos = inB.indexOf(it) + 1;
+      const pre = state.pre[it.id];
+      const chip = it.kind === "draft" ? '<span class="pill ok">Draft in Gmail</span>' : it.kind === "nudge" ? '<span class="pill age">Waiting ' + Math.max(1, Math.floor(state.age[it.id] || 0)) + 'd</span>' : it.kind === "later" ? '<span class="pill prop">' + esc(laterTitle()) + '</span>' : pre && pre.status === "ready" ? '<span class="pill ok">Draft ready</span>' : '<span class="pill">Needs a reply</span>';
+      const why = it.kind === "draft" ? "Waiting in Gmail Drafts · check it, then send it from Gmail" : tri.why ? "Claude's call: " + tri.why : "";
+      const who = it.kind === "draft" ? "To " + draftWhoSubj(it.d).to : it.kind === "nudge" ? "To " + ((m.toRecipients || []).map(nameOf).join(", ") || "(no recipient)") : "From " + (nameOf(m.sender) || emailOf(m.sender) || "(unknown)");
+      const subj = it.kind === "draft" ? draftWhoSubj(it.d).subj : (m.subject || "(no subject)");
+      const theirs = state.tview[(t && t.id) || ""];
+      const quote = it.kind === "draft" ? (it.d._meta && it.d._meta.snippet ? it.d._meta.snippet : "") : theirs || state.preview[t.id] || decodeEnt(m.snippet || "");
+      const body = it.kind === "reply" || it.kind === "nudge"
+        ? '<div class="tclbl">' + (it.kind === "nudge" ? "Your follow-up" : "Your reply") + '</div>' + (pre && pre.status === "ready" ? '<textarea id="tcBody" class="tcbody" aria-label="Your reply">' + esc(pre.body) + '</textarea>' : pre && pre.status === "err" ? '<div class="tcbody tcwait">' + esc(pre.err) + ' <button type="button" class="lsb" data-tc="redraft">Try again</button></div>' : '<div class="tcbody tcwait"><span class="spin"></span>Claude is writing it in your voice…</div>')
+        : it.kind === "later" ? '<div class="tclbl">Suggested</div><div class="tcbody tcwait">' + esc(nextLabel(tri.next) || "") + (tri.next && tri.next.hint ? " · " + esc(tri.next.hint) : "") + '</div>' : "";
+      card = '<div class="tstack"><div class="tcard" data-tcid="' + esc(it.id) + '">'
+        + '<div class="tchead">' + chip + '<span class="note">' + esc(why) + '</span><span class="note tcpos">' + pos + ' of ' + inB.length + ' in ' + (itemBucket(it) === "waiting" ? "Waiting" : "Needs you") + '</span></div>'
+        + '<div class="tcmain"><div class="note">' + esc(who) + '</div><h3>' + esc(subj) + '</h3>'
+        + (quote ? '<blockquote class="tcq">' + esc(String(quote).slice(0, 600)) + '</blockquote>' : "")
+        + body + cardActions(it) + '</div></div></div>';
+    }
+    const next = it ? q.slice(q.indexOf(it) + 1, q.indexOf(it) + 4) : [];
+    const sweepN = P.per.skim.left + P.per.sweep.left;
+    const right = '<aside class="tright"><div class="tclbl">Up next</div>' + (next.length ? next.map((x) => { const tm = x.t ? tMsg(x.t) : {}; const pr = state.pre[x.id]; const lab = x.kind === "draft" ? "Draft in Gmail" : x.kind === "nudge" ? "Waiting " + Math.max(1, Math.floor(state.age[x.id] || 0)) + "d" : x.kind === "later" ? laterTitle() : pr && pr.status === "ready" ? "Draft ready" : pr && pr.status === "busy" ? "Drafting…" : "Reply"; return '<button type="button" class="upn" data-tgo="' + esc(x.id) + '"><span class="note' + (x.kind === "nudge" ? " warnt" : "") + '">' + esc(lab) + '</span><strong>' + esc(x.kind === "draft" ? draftWhoSubj(x.d).to : nameOf(tm.sender) || "(unknown)") + '</strong><span>' + esc(x.kind === "draft" ? draftWhoSubj(x.d).subj : tm.subject || "(no subject)") + '</span></button>'; }).join("") : '<div class="note">Nothing after this one.</div>')
+      + (sweepN ? '<div class="upn sweepnote"><strong>Sweep is separate</strong><span>Triage only holds what needs your judgment. ' + sweepN + ' low-stakes email' + (sweepN === 1 ? " waits" : "s wait") + ' in Sweep.</span><button type="button" class="lsb" data-setmode="sweep">Open Sweep</button></div>' : "") + '</aside>';
+    reading.innerHTML = '<div class="tgrid">' + left + '<main class="tmid">' + card + '</main>' + right + '</div>';
+    if (it && it.t && state.tview[it.t.id] === undefined) loadTheirs(it.t.id);
+    prefetchDrafts();
+  }
+  // The latest message from the other side, for the quote on the card (the thread is already cached by the draft).
+  state.tview = {};
+  async function loadTheirs(id) {
+    state.tview[id] = null;
+    try { const full = await fetchThread(id); const ms = (full && full.messages) || []; const m = ms.slice().reverse().find((x) => !isOwn(x)) || ms[ms.length - 1]; state.tview[id] = m ? splitQuoted(String(m.plaintextBody || m.snippet || "").replace(/\r/g, "")).main.replace(/\s+/g, " ").trim() || "(No text in this message, just the subject.)" : ""; }
+    catch { state.tview[id] = ""; }
+    if (state.dmode === "triage" && !state.selectedId) { const ta = $("tcBody"); if (!(ta && document.activeElement === ta)) renderDash(); }
+  }
+  function tAdvance(skip) {
+    const q = triageQueue(); const it = curItem(q); if (!it) return;
+    if (skip) { state.tskip = state.tskip.filter((x) => x !== it.id).concat(it.id); }
+    const i = q.indexOf(it); const nx = q[i + 1]; state.tpos = nx && nx.id !== it.id ? nx.id : null; renderDash();
+  }
+  async function tcAct(a) {
+    const q = triageQueue(); const it = curItem(q); if (!it) return;
+    const id = it.id; const tid = it.t ? it.t.id : null;
+    if (a === "skip") { tAdvance(true); return; }
+    if (a === "redraft") { delete state.pre[id]; renderDash(); return; }
+    if (a === "edit") {
+      if (it.kind === "draft") { state.pendingDraft = it.d.id; clickChip("drafts"); return; }
+      const text = $("tcBody") ? $("tcBody").value : "";
+      state.dashLane = null; await openThread(tid); if (state.selectedId !== tid || !state.thread) return;
+      if (text) { openCompose(); $("body").value = text; state.aiDraft[tid] = text; note("Claude's draft from Triage. Save draft puts it in Gmail; nothing is sent."); }
+      return;
+    }
+    if (state.readOnly && a !== "ok" && a !== "notreply") { toast(esc(mcpCopy({ code: "read_only" })), "err", 5000); return; }
+    if (a === "ok") { setDChecked(it.d.id, true); markDone(it.d.id, "needs"); toast("Marked checked. Send it from Gmail when you're ready.", "ok", 3500); tAdvance(false); renderDash(); return; }
+    if (a === "notreply") {
+      const tri = state.triage[tid]; if (!tri) return; const m = tMsg(it.t);
+      recordRejects([{ op: "reply (" + (nextLabel(tri.next) || "reply").toLowerCase() + ")", from: nameOf(m.sender) || "", subject: cleanSubject(m.subject), why: tri.why, source: "triage" }]);
+      tri.priority = "read"; tri.next = null; saveTriage(); tAdvance(false);
+      toast("Moved to Skim. Triage learns from it.", "", 3500); return;
+    }
+    if (a === "done") { tAdvance(false); rowAction(tid, "archive", null); return; }
+    if (a === "snooze") { const box = $("tcSnooze"); if (box) { box.remove(); return; } const d = (n) => ymd(Date.now() + n * 864e5); const mon = (() => { const x = new Date(); x.setDate(x.getDate() + ((8 - x.getDay()) % 7 || 7)); return ymd(x); })();
+      document.querySelector(".tcacts").insertAdjacentHTML("afterend", '<div class="mrow" id="tcSnooze">' + [["Tomorrow", d(1)], ["Monday", mon], ["In a week", d(7)]].map((o) => '<button type="button" class="btn sm" data-tsnz="' + o[1] + '" data-mut>' + o[0] + ' · ' + esc(niceDate(o[1])) + '</button>').join("") + '</div>'); return; }
+    if (a === "step") { markDone(tid, "needs"); state.tpos = (q[q.indexOf(it) + 1] || {}).id || null; runNext(tid, null); return; }
+    if (a === "save") {
+      const P = state.pre[id]; const text = ($("tcBody") ? $("tcBody").value : "").trim();
+      if (!P || P.status !== "ready" || !text) return;
+      const b = itemBucket(it); state.tpos = (q[q.indexOf(it) + 1] || {}).id || null;
+      markDone(id, b); delete state.pre[id];
+      try { await saveReplyDraft(id, P.r, text, true); } catch (e) { state.pre[id] = P; state.tpos = id; const D = todayDone(); D.ids[b] = (D.ids[b] || []).filter((x) => x !== id); ls.set("cm.done", JSON.stringify(D)); toast(esc(mcpCopy(e, GMAIL)), "err", 8000); }
+      renderDash();
+    }
+  }
+  async function tcSnooze(date) {
+    const it = curItem(); if (!it || !it.t) return; const tid = it.t.id;
+    markDone(tid, itemBucket(it)); tAdvance(false);
+    try { await snoozeThread(tid, date); } catch (e) { toast(esc(mcpCopy(e, GMAIL)), "err", 8000); }
+  }
+  // ---- Sweep, for now: Skim and Clear out as they were (the cluster view replaces this) ----
+  function renderSweepInterim(L, lc) {
+    const P = progress();
+    const left = '<aside class="tleft"><div class="note">Sweep</div><div class="bign">' + (P.per.skim.left + P.per.sweep.left) + '</div><div class="note">left to sweep</div>' + bucketList(P) + sortNote() + '<p class="note">Nothing in Sweep sends mail. Undo puts back what you clear until you close the page; an unsubscribe can\'t be undone.</p></aside>';
+    reading.innerHTML = '<div class="tgrid sweepg">' + left + '<main class="tmid">' + lc("clear") + lc("read") + '</main></div>';
+  }
+  // Keys in Triage: S, E, H, X, D and the arrows. Tab (with nothing focused) and 1, 2, 3 switch modes.
+  document.addEventListener("keydown", (ev) => {
+    if (!DASH || ev.metaKey || ev.ctrlKey || ev.altKey || openMenu || !modalBack.hidden || !pop.hidden || state.selectedId || state.thread || state.mode !== "normal") return;
+    const typing = ev.target && ev.target.closest && ev.target.closest("input, textarea, select, [contenteditable]");
+    const modes = ["briefing", "triage", "sweep"];
+    // Tab switches modes from the page itself, the mode switch or a Triage card; anywhere else it moves focus as usual.
+    if (ev.key === "Tab" && (ev.target === document.body || !ev.target.closest || ev.target.closest("#modeBar, .tcard, .tright"))) { ev.preventDefault(); setMode(modes[(modes.indexOf(state.dmode) + (ev.shiftKey ? 2 : 1)) % 3]); return; }
+    if (typing) { if (ev.key === "Escape") ev.target.blur(); return; }
+    if (["1", "2", "3"].includes(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); setMode(modes[+ev.key - 1]); return; }
+    if (state.dmode !== "triage") return;
+    const k = { s: "save", e: "edit", h: "snooze", x: "notreply", d: "done", ArrowRight: "skip", ArrowLeft: "back" }[ev.key];
+    if (!k) return; ev.preventDefault(); ev.stopImmediatePropagation();
+    if (k === "back") { const q = triageQueue(); const i = q.indexOf(curItem(q)); if (i > 0) { state.tpos = q[i - 1].id; renderDash(); } return; }
+    const it = curItem(); if (!it) return;
+    if ((k === "notreply" && it.kind !== "reply") || ((k === "done" || k === "snooze") && it.kind === "draft")) return;
+    tcAct(k === "save" ? (it.kind === "draft" ? "ok" : it.kind === "later" ? "step" : "save") : k);
+  }, true);
 
   // ---------- since you were last here ----------
   // New mail since your last visit gets a "new" mark on its row and lane, and a short briefing at the top: a few lines
@@ -5959,6 +6261,7 @@ body.dash.dash-home .deskhead { display: none; }
       const row = rowEl(id); if (row && act === "archive") row.classList.add("leaving");
       try {
         await threadOp(id, flip[0], flip[1]);
+        if (act === "archive" || act === "read") markDone(id);
         pushUndo(flip[3], [{ threadId: id, add: flip[0], remove: flip[1] }]);
         if (act === "archive") recordAction(senderOf(id), "archive", null); else if (act === "star") recordAction(senderOf(id), "star", null);
         try { await invalGmail(); } catch {}
@@ -6176,11 +6479,14 @@ body.dash.dash-home .deskhead { display: none; }
   { const wd = +(ls.get("cm.waitDays") || 0); if (wd) state.waitDays = wd; const sel = $("waitDays"); if (![...sel.options].some((o) => +o.value === state.waitDays)) { const o = document.createElement("option"); o.textContent = String(state.waitDays); sel.append(o); } sel.value = String(state.waitDays); }
   updateReviewBadge();
   const saved = DASH ? null : ls.get("ip.filter"); // the dashboard always works from the inbox
+  if (DRAFT_ONLY) { document.body.classList.add("draft-only"); $("saveDraftBtn").classList.add("primary"); $("unsubYes").textContent = "Save as draft"; }
   if (DASH) {
     // Search, Tools and Refresh move up into the header; the thread list itself stays hidden.
     document.body.classList.add("dash");
     document.querySelector("header.bar").insertBefore($("searchForm"), document.querySelector("header.bar .barright"));
     document.querySelector("header.bar .barright").prepend($("refreshBtn")); $("refreshBtn").classList.remove("ghost");
+    document.querySelector("header.bar .brand").insertAdjacentHTML("afterend", '<div class="modebar" id="modeBar"><div class="seg" role="group" aria-label="Mode"><button type="button" data-mode="briefing" aria-pressed="false" title="Briefing (1)">Briefing</button><button type="button" data-mode="triage" aria-pressed="false" title="Triage (2): one email at a time">Triage <span class="mn"></span></button><button type="button" data-mode="sweep" aria-pressed="false" title="Sweep (3): low-stakes mail in bulk">Sweep <span class="mn"></span></button></div><span class="note tabhint">Tab to switch</span></div><div class="prog" id="progWrap" title="Processed today, and what\'s left in the sorted inbox"><b id="progDone"></b><span class="pbar"><span id="progBar"></span></span><span class="note" id="progLeft"></span></div>');
+    $("modeBar").addEventListener("click", (ev) => { const b = ev.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); });
     const tt = document.querySelector('#tabbar [data-tab="today"]'); if (tt) tt.lastChild.textContent = "Dashboard";
   }
   if (saved) { const c = document.querySelector('#chips .chip[data-key="' + saved + '"]'); if (c && !c.classList.contains("feat-off")) { document.querySelectorAll("#chips .chip").forEach((x) => x.classList.toggle("on", x === c)); state.key = saved; state.query = c.dataset.q; state.mode = c.dataset.mode || "normal"; $("waitWrap").hidden = state.mode !== "waiting"; } }

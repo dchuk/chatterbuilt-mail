@@ -92,6 +92,7 @@ const scenes = [
   ['dashboard-search', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.fill('#q', 'from:dana'); await pg.press('#q', 'Enter'); await pg.waitForTimeout(1600); }, { dashboard: true }],
   ['dashboard-drafts', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.click('#lane-reply [data-nx="go"][data-id="t1"]'); await pg.waitForTimeout(3200); await pg.click('#lane-drafts [data-dcheckall]'); await pg.waitForTimeout(4000); await pg.click('#lane-clear [data-dtick="t4"]'); await pg.waitForTimeout(300); }, { dashboard: true }],
   ['dashboard-brief', DESK, async (pg) => { await pg.waitForTimeout(3400); }, { dashboard: true, pre: 'window.__dbSeed = { "data/users/viewer-demo/visit": { last: Date.now() - 6 * 3600e3 } };' }],
+  ['dashboard-triage', DESK, async (pg) => { await pg.waitForTimeout(2600); await clearToasts(pg); await pg.click('#modeBar [data-mode="triage"]'); await pg.waitForTimeout(3200); await clearToasts(pg); await pg.mouse.move(5, 5); }, { dashboard: true }],
   ['phone-dashboard', PHONE, async (pg) => { await pg.waitForTimeout(3400); }, { dashboard: true, pre: 'window.__dbSeed = { "data/users/viewer-demo/visit": { last: Date.now() - 6 * 3600e3 } };' }],
   ['phone-inbox', PHONE, async (pg) => { await pg.waitForTimeout(400); }],
   ['phone-today', PHONE, async (pg) => { await pg.tap('#tabbar [data-tab="today"]'); await pg.waitForTimeout(800); }],

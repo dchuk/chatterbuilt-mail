@@ -37,6 +37,7 @@ The model comes from where the page runs. In Claude, the page asks Claude withou
 | Key | Default | What it does |
 |---|---|---|
 | `layout` | `"list"` | `"list"` is the mail-client layout: thread list, thread, context panel. `"dashboard"` makes lanes of work the home screen (Reply, Drafts ready, Later or Do or hand off, Waiting on others, Worth reading, Clear out), sorts new inbox mail on open, and opens threads one at a time from a lane. See [dashboard.md](dashboard.md). |
+| `draftOnly` | on with the dashboard | The page never sends: replies, nudges and unsubscribe emails go to Gmail Drafts. `false` allows sending. |
 | `syncTriage` | on with the dashboard | Keeps the sort and your last visit in the artifact's database, under your private path, so every device shares them. `false` keeps them in each browser. Needs the `db` and `user` capabilities, which the setup skill declares. Without the database it falls back to `CB/Sorted/…` labels. |
 
 ## Triage size
