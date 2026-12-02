@@ -245,11 +245,11 @@ module.exports = function fake() {
     const p = String(prompt);
     if (p.includes('This is a follow-up.')) return t('Hi Jordan,\n\nFloating this back up: could the March meetup use the big room? About 60 people, and we\'ll handle cleanup. A yes or no by Friday helps us plan.\n\nAlex');
     if (p.includes('Check the reply against the thread')) return t({ ok: false, issues: [{ severity: 'medium', note: 'You promised the deck on the last call; the reply doesn\'t attach or mention it.' }], revised: 'Hi Dana,\n\nYes to gold. I\'ll send the deck and terms today. Does Tuesday at 10 or Wednesday at 2 work for a call?\n\nAlex' });
-    if (p.includes('You brief')) { window.__briefAsks = (window.__briefAsks || 0) + 1; return t([
-      { text: 'Dana Ruiz wants to lock the gold sponsorship by Friday and set a call', ids: ['t1'] },
-      { text: 'Priya Shah invited you on the Northwind podcast in December', ids: ['t3'] },
-      { text: 'Lee Park needs a time for the venue walkthrough', ids: ['t2'] },
-      { text: 'Three receipts and a newsletter, nothing to do', ids: ['t4', 't7', 't8', 't5'] }]); }
+    if (p.includes('You group low-stakes inbox mail')) { const ids = (p.match(/"id":"([^"]+)"/g) || []).map((x) => x.slice(6, -1)); const rec = ids.filter((id) => ['t4', 't7', 't8'].includes(id)); const news = ids.filter((id) => id === 't5'); const rest = ids.filter((id) => !rec.includes(id) && !news.includes(id)); return t([
+      { name: 'Receipts & renewals', why: 'Statements, confirmations and renewals you file but rarely reply to.', action: { do: 'move', folder: 'Finance' }, ids: rec },
+      { name: 'Newsletters', why: 'Newsletters you rarely open.', action: { do: 'unsub' }, ids: news },
+      { name: 'Updates', why: 'Introductions and updates worth a look, nothing to answer.', action: { do: 'read_archive' }, ids: rest }].filter((c) => c.ids.length)); }
+    if (p.includes('inbox briefing')) return t({ headline: 'Good morning, Alex. Two people are waiting on you; clearing the rest takes about 6 minutes.', needs: 'Dana Ruiz wants the gold sponsorship locked by Friday, and Priya Shah invited you onto the Northwind podcast. Drafts for Lee, Riley and Jo are waiting in Gmail.', waiting: 'Sam Ortiz has not answered about the panel run of show in 20 days, and Jordan Blake is still quiet on the March room.', skim: ['Morgan Lee introduced you to Jordan at the makerspace.'], starIds: [], starLabel: '', sweep: 'Receipts from Stripe and Cloudway can be filed, and The Weekly Byte is a newsletter you rarely open.' });
     if (p.includes('You triage their inbox')) return t([
       { id: 't1', priority: 'reply', why: 'sponsor waiting on a date', next: { do: 'reply', intent: 'yes', hint: 'Yes to gold by Friday; offer Tuesday or Wednesday for a call' } },
       { id: 't2', priority: 'reply', why: 'venue needs a time', next: { do: 'route', route: 'handoff' } },

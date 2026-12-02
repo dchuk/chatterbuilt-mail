@@ -10,12 +10,16 @@ Each section links to its guide.
 
 | | |
 |---|---|
-| ![The dashboard](images/dashboard.webp) | ![A thread opened from a lane](images/dashboard-thread.webp) |
-| Lanes of work instead of an inbox list | A thread from the Reply lane, with Prev, Next and the way back |
-| ![Search on the dashboard](images/dashboard-search.webp) | ![Drafts ready after Check all](images/dashboard-drafts.webp) |
-| A search as its own lane | Check all on Drafts ready, and Clear out with a row kept |
-| ![Since you were last here](images/dashboard-brief.webp) | <img src="images/phone-dashboard.webp" alt="The dashboard on a phone" width="220"> |
-| Since you were last here, with new marks | On a phone |
+| ![Briefing](images/dashboard.webp) | ![Triage](images/dashboard-triage.webp) |
+| Briefing: the inbox as a short memo | Triage: one email at a time, the reply already written |
+| ![Sweep](images/dashboard-sweep.webp) | ![A thread opened from Triage](images/dashboard-thread.webp) |
+| Sweep: clusters, one action each | Edit from Triage opens the thread with the draft loaded |
+
+<p>
+<img src="images/phone-briefing.webp" alt="Briefing on a phone" width="220">
+<img src="images/phone-dashboard.webp" alt="Triage on a phone" width="220">
+<img src="images/phone-sweep.webp" alt="Sweep on a phone" width="220">
+</p>
 
 ## Start of day · [today.md](today.md)
 

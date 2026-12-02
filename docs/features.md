@@ -6,7 +6,7 @@ This page is the reference. Each area also has a guide with screenshots:
 
 | Guide | Covers |
 |---|---|
-| [The dashboard](dashboard.md) | The other layout: lanes of work (Reply, Drafts ready, Later, Waiting, Worth reading, Clear out) instead of an inbox list |
+| [The dashboard](dashboard.md) | The other layout: Briefing, Triage and Sweep instead of an inbox list, drafts only |
 | [Today](today.md) | The start-of-day view: drafts waiting, what needs you, the next meeting |
 | [Reading and triage](reading-and-triage.md) | The list, Triage, Summarize, Ask, Formatted view |
 | [The context panel](context-panel.md) | The brief from your systems on every thread |
@@ -265,7 +265,7 @@ Guide: [settings-and-shortcuts.md](settings-and-shortcuts.md).
 
 ## Layout
 
-Two layouts, set by `layout` in CONFIG: the mail-client layout described on this page (the default), and the [dashboard](dashboard.md), where lanes of work replace the thread list and threads open one at a time from a lane.
+Two layouts, set by `layout` in CONFIG: the mail-client layout described on this page (the default), and the [dashboard](dashboard.md), where Briefing, Triage and Sweep replace the thread list.
 
 Phone guide: [phone.md](phone.md).
 

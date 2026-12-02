@@ -19,7 +19,7 @@ Each guide has screenshots (made-up data) and says what the feature reads, write
 
 | Guide | What's in it |
 |---|---|
-| [The dashboard](dashboard.md) | The other layout: lanes of work instead of an inbox list, for catching up when you read mail in Gmail |
+| [The dashboard](dashboard.md) | The other layout: Briefing, Triage and Sweep instead of an inbox list, drafts only, for catching up when you read mail in Gmail |
 | [Today](today.md) | The start-of-day view: drafts waiting in Gmail, what needs you, your next meeting |
 | [Reading and triage](reading-and-triage.md) | The list, tabs and search, Triage, Summarize, Ask your inbox, Formatted view |
 | [The context panel](context-panel.md) | The brief from your systems on every thread: why it matters, two examples, how it works, how it compares |
