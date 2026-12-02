@@ -13,6 +13,8 @@
 - **Triage works down the inbox.** Each press sorts the next threads nobody has sorted yet, so pressing again keeps going instead of re-sorting the newest ones. Earlier results stay on screen, survive switching views and searching, and are kept in the browser for 14 days (up to 1,500 threads), so a big inbox can be sorted over several sittings. A thread with new messages since it was sorted is sorted again. When everything in view is sorted, Triage says so.
 
 ### Fixed
+- **Rows lost their dates after a refresh.** Gmail's inbox summary can come without dates or read state, which the page fills in by reading each thread; a refresh brought new copies of the same threads and the filled-in dates were dropped, so rows showed no date (and the dashboard sorted them wrong). They're now kept per thread while its newest message is the same, and a thread with a new message is read again.
+- **Dashboard: older mail no longer buries this week's in Reply.** After Sort next works back through the inbox, Reply threads older than two weeks fold into their own group at the bottom.
 - **A message with no text showed an empty box.** It now says there's no text, just the subject, in both the plain and formatted views.
 - **Loading older mail after Triage.** Paging used the last row as the oldest thread, which after sorting could be a recent one. It now uses the oldest thread by date.
 

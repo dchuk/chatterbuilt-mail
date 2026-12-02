@@ -32,7 +32,7 @@ When the dashboard opens, it sorts any inbox threads it hasn't sorted yet (new o
 
 | Lane | What's in it | Order |
 |---|---|---|
-| **Reply** | Threads where someone is waiting on you and the next step is a reply: Say yes, Decline, Ask a question, Offer a call, Follow up later | Oldest first, with how many days it's waited |
+| **Reply** | Threads where someone is waiting on you and the next step is a reply: Say yes, Decline, Ask a question, Offer a call, Follow up later | The last two weeks oldest first, with how many days each has waited. Older ones (from **Sort next** working back through your inbox) fold into **Show N older than 2 weeks** at the bottom, newest first, so a backlog never pushes this week's mail out of view. |
 | **Drafts ready** | Every draft in Gmail, from the morning run or from you | Newest first |
 | **Do or hand off** | Threads whose next step is a task, a Route action, a new contact, a snooze or a reminder. Without a task app, Route actions or contacts set up, this lane is called **Later** and holds snoozes and reminders. | Soonest date first |
 | **Waiting on others** | Mail you sent that nobody has answered for a few days, with **Nudge** | Longest wait first |
